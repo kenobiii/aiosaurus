@@ -422,6 +422,7 @@ nav.menu-open { z-index:1200; }
    Once receded (scroll > vh), it becomes position:absolute in hero flow.
 */
 .no-js #logo-stage { display: none; }
+.no-js #skull-stage { opacity: 1; }
 #logo-stage {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -739,20 +740,24 @@ h1.hero-title {
   justify-content: center;
   z-index: 1;
 }
-#skull3d {
-  width: 420px;
-  max-width: 90vw;
-  max-height: 90%;
-  object-fit: contain;
-  opacity: 0;
+#skull-stage {
   position: relative;
   z-index: 10;
+  width: min(410px, 90vw);
+  aspect-ratio: 260 / 262;
+  opacity: 0;
   will-change: transform;
-  pointer-events: none;
-  user-select: none;
   transition: opacity 0.6s ease;
+  user-select: none;
+  -webkit-user-select: none;
 }
-#skull3d.visible { opacity: 1; }
+#skull-stage.visible { opacity: 1; }
+#skull3d { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+/* 3D version: canvas overhangs the image box so the tilt has room */
+#skull-gl { position: absolute; inset: -12%; width: 124%; height: 124%; display: block; pointer-events: none; }
+#skull-stage.is-3d #skull3d { visibility: hidden; }
+#skull-stage.is-3d { cursor: grab; touch-action: pan-y; }
+#skull-stage.is-3d.dragging { cursor: grabbing; }
 
 /* ── EPOCH SCROLL HINT ── */
 #epoch-scroll-hint {
@@ -982,7 +987,19 @@ h1.hero-title {
 
 /* Content grid — sits below bar */
 .tl-nodes { display:grid; grid-template-columns:repeat(5,1fr); padding-top:28px; }
-.tl-node { padding-right:16px; }
+.tl-node { padding-right:16px; cursor:pointer; outline-offset:6px; }
+.tl-node:focus-visible { outline:2px solid var(--red); }
+/* Upcoming epochs: title shows, faint, so the road ahead is visible */
+.tl-node:not(.active):not(.done) .tl-era { opacity:.35; transform:none; }
+.tl-node:not(.active):not(.done) .tl-title { opacity:.22; transform:none; }
+.tl-node:not(.active):not(.done):hover .tl-title { opacity:.55; }
+.tl-node.done:hover .tl-body { opacity:.75; }
+.tl-node.active .tl-title { color:var(--obsidian); }
+.tl-spine { display:none; }
+.epoch-count { display:flex; align-items:baseline; gap:10px; margin-top:18px; font-family:'DM Mono',monospace; letter-spacing:.14em; color:var(--red-text); }
+.epoch-count-n { font-family:'Playfair Display',serif; font-weight:800; font-size:2.4rem; letter-spacing:0; line-height:1; display:inline-block; transition:opacity .25s, transform .25s; }
+.epoch-count-n.flip { opacity:0; transform:translateY(-8px); }
+.epoch-count-of { font-size:.7rem; opacity:.7; }
 .tl-era { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.18em; color:var(--red-text); margin-bottom:8px; opacity:0; transform:translateY(8px); transition:opacity .4s, transform .4s; }
 .tl-node.active .tl-era, .tl-node.done .tl-era { opacity:1; transform:translateY(0); }
 .tl-title { font-family:'Playfair Display',serif; font-weight:700; font-size:var(--fs-sub); margin-bottom:8px; line-height:1.2; opacity:0; transform:translateY(10px); transition:opacity .4s .07s, transform .4s .07s; }
@@ -1232,7 +1249,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
   .hero-content { padding-top: 140px; }
   /* Skull segue — fixed height, no parallax on mobile */
   #skull-segue { height: 300px; overflow: visible; }
-  #skull3d { width: 300px; max-width: 80vw; transform: none !important; }
+  #skull-stage { width: min(300px, 80vw); transform: none !important; }
   .about::before, .about::after { width:270%; height:150vw; left:-160%; right:auto; top:50%; }
   .friction-inner,.sol-head,.about-inner,.sec-inner { grid-template-columns:1fr; gap:44px; }
   .trinity { grid-template-columns:1fr; }
@@ -1253,16 +1270,31 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
   .tl-bar { display:none; }
   .tl-dots-row { display:none; }
   .tl-nodes { display:flex !important; flex-direction:column !important; grid-template-columns:unset !important; padding-top:0; gap:0; }
+  .epoch-count { display:none; }
+  .epoch-track { padding-top:0; padding-left:34px; }
+  .tl-spine { display:block; position:absolute; left:9px; top:34px; bottom:34px; width:2px; background:rgba(10,10,10,.1); }
+  .tl-spine-fill { position:absolute; left:0; top:0; width:100%; height:0; background:var(--red); }
   .tl-node {
-    opacity:1 !important;
-    transform:none !important;
-    padding:28px 0;
+    position:relative;
+    cursor:default;
+    padding:24px 0;
     border-bottom:1px solid rgba(10,10,10,.08);
+    opacity:.38;
+    transform:translateX(6px);
+    transition:opacity .5s, transform .5s;
   }
+  .tl-node::before {
+    content:''; position:absolute; left:-34px; top:28px; width:16px; height:16px; border-radius:50%;
+    background:var(--bone); border:2px solid rgba(10,10,10,.2); box-sizing:border-box;
+    transition:background .4s, border-color .4s, box-shadow .4s;
+  }
+  .tl-node.lit { opacity:1; transform:none; }
+  .tl-node.lit::before { background:var(--obsidian); border-color:var(--obsidian); }
+  .tl-node.now::before { background:var(--red); border-color:var(--red); box-shadow:0 0 0 5px rgba(187,33,33,.16); }
   .tl-node:last-child { border-bottom:none; }
   .tl-era { opacity:1 !important; transform:none !important; font-size:.65rem; margin-bottom:8px; }
-  .tl-title { opacity:1 !important; transform:none !important; font-size:1.4rem; margin-bottom:10px; }
-  .tl-body { opacity:1 !important; transform:none !important; max-width:100%; font-size:.9rem; line-height:1.75; }
+  .tl-title { opacity:1 !important; transform:none !important; font-size:1.4rem; margin-bottom:10px; color:var(--obsidian) !important; }
+  .tl-body { opacity:.7 !important; transform:none !important; max-width:100%; font-size:.9rem; line-height:1.75; }
   .epoch-cta { opacity:1 !important; transform:none !important; margin-top:32px; }
   #epoch-next-btn, #epoch-next-label { display:none !important; }
   #epoch-scroll-hint { display:none !important; }
@@ -1447,7 +1479,9 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
 
 <!-- SKULL SEGUE — parallax divider between mission and epochs -->
 <div id="skull-segue">
-  <img id="skull3d" src="skull3d.png" width="260" height="262" decoding="async" alt="" aria-hidden="true" />
+  <div id="skull-stage">
+    <img id="skull3d" src="skull3d.png" width="260" height="262" decoding="async" alt="" aria-hidden="true" />
+  </div>
 </div>
 
 <!-- THE RECORD -->
@@ -1563,9 +1597,11 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     <div class="epoch-hd">
       <div class="section-label">The Evolution</div>
       <h2 class="stitle">Five Epochs.<br>One Direction.</h2>
+      <div class="epoch-count" aria-hidden="true"><span class="epoch-count-n" id="epoch-count-n">I</span><span class="epoch-count-of">/ V</span></div>
     </div>
     <div class="epoch-track">
       <div class="tl-bar"><div class="tl-fill" id="tl-fill"></div></div>
+      <div class="tl-spine" aria-hidden="true"><div class="tl-spine-fill" id="tl-spine-fill"></div></div>
       <div class="tl-dots-row" id="tl-dots-row">
         <div class="tl-dot-item" data-i="0"></div>
         <div class="tl-dot-item" data-i="1"></div>
@@ -2053,9 +2089,7 @@ const L2 = 'mainlogo-1.png';
 // Image sources are declared in the HTML so they resolve without JS
 // and the preload scanner can find them.
 // ── SKULL IMAGES ──
-const SKULL3D_SRC = 'skull3d.png';
 const TERMINATOR_SRC = 'terminator.png';
-document.getElementById('skull3d').src = SKULL3D_SRC;
 const dSkullImg = document.getElementById('d-skull-img');
 if (dSkullImg) dSkullImg.src = TERMINATOR_SRC;
 
@@ -2170,7 +2204,7 @@ window.addEventListener('scroll',onScroll,{passive:true});
 
 // ── SKULL SEGUE PARALLAX ──
 const skullSegue = document.getElementById('skull-segue');
-const skull3dEl  = document.getElementById('skull3d');
+const skull3dEl  = document.getElementById('skull-stage');
 
 // IntersectionObserver: fade skull in when it enters viewport
 if (skullSegue && skull3dEl) {
@@ -2246,8 +2280,33 @@ const epochCta       = document.getElementById('epoch-cta');
 const epochScrollHint = document.getElementById('epoch-scroll-hint');
 const N = tlNodes.length; // 5
 
+const ROMAN = ['I','II','III','IV','V'];
+const epochCountN = document.getElementById('epoch-count-n');
+const spineFill   = document.getElementById('tl-spine-fill');
+const calmMotion  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shownEpoch = 0;
+
+// Phone: a red spine fills as you read; each epoch lights when it
+// crosses the middle of the screen.
+function updateEpochMobile(){
+  const mid = window.innerHeight * 0.58;
+  let lit = -1;
+  tlNodes.forEach((node, i) => {
+    const on = calmMotion || node.getBoundingClientRect().top < mid;
+    node.classList.toggle('lit', on);
+    if(on) lit = i;
+  });
+  tlNodes.forEach((node, i) => node.classList.toggle('now', i === lit));
+  if(spineFill){
+    const first = tlNodes[0].getBoundingClientRect(), last = tlNodes[N-1].getBoundingClientRect();
+    const span = Math.max(1, last.top - first.top);
+    const pct = calmMotion ? 100 : Math.max(0, Math.min(100, (mid - first.top - 28) / span * 100));
+    spineFill.style.height = pct + '%';
+  }
+}
+
 function updateEpoch(){
-  if(window.innerWidth <= 800) return; // mobile handled separately
+  if(window.innerWidth <= 800) { updateEpochMobile(); return; }
   const rect       = epochWrap.getBoundingClientRect();
   const scrollable = Math.max(1, epochWrap.offsetHeight - window.innerHeight);
   const scrolled   = Math.max(0, -rect.top);
@@ -2269,12 +2328,36 @@ function updateEpoch(){
 
   epochCta.classList.toggle('show', p > .85);
 
+  if(epochCountN && activeIndex !== shownEpoch){
+    shownEpoch = activeIndex;
+    epochCountN.classList.add('flip');
+    setTimeout(() => { epochCountN.textContent = ROMAN[shownEpoch]; epochCountN.classList.remove('flip'); }, 180);
+  }
+
   if(epochScrollHint){
     const inSection  = p > 0.03 && p < 1;
     const notLast    = activeIndex < N - 1;
     epochScrollHint.classList.toggle('visible', inSection && notLast);
   }
 }
+
+// Desktop: click or press Enter on an epoch to travel to it.
+tlNodes.forEach((node, i) => {
+  if(window.innerWidth > 800){
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', 'Go to Epoch ' + ROMAN[i] + ': ' + node.querySelector('.tl-title').textContent);
+  }
+  const go = () => {
+    if(window.innerWidth <= 800) return;
+    const scrollable = Math.max(1, epochWrap.offsetHeight - window.innerHeight);
+    const top = epochWrap.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + scrollable * ((i + 0.5) / N), behavior: calmMotion ? 'auto' : 'smooth' });
+  };
+  node.addEventListener('click', go);
+  node.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+});
+updateEpoch();
 
 // ── MOBILE EPOCH — tap-driven carousel ──
 // ── SCROLL REVEAL ──
@@ -2717,5 +2800,6 @@ function dReset() {
   <iframe id="demo-iframe" src="" frameborder="0" allowfullscreen></iframe>
 </div>
 
+<script src="skull3d.js" defer></script>
 </body>
 </html>
