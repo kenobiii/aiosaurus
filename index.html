@@ -269,7 +269,7 @@ nav.menu-open { z-index:1200; }
 #cta-strip {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
   background: var(--red);
-  padding: 14px 52px;
+  padding: 8px 52px;
   display: flex; align-items: center; justify-content: space-between;
   transform: translateY(100%);
   transition: transform .4s cubic-bezier(.16,1,.3,1);
@@ -283,7 +283,7 @@ nav.menu-open { z-index:1200; }
 #cta-strip a {
   font-family: 'DM Sans', sans-serif; font-size: .72rem; letter-spacing: .16em;
   text-transform: uppercase; color: var(--obsidian); background: var(--bone);
-  padding: 0 24px; height: 40px; display: inline-flex; align-items: center;
+  padding: 0 20px; height: 34px; display: inline-flex; align-items: center;
   text-decoration: none; white-space: nowrap; flex-shrink: 0;
   transition: background .2s, color .2s;
 }
@@ -311,8 +311,10 @@ nav.menu-open { z-index:1200; }
 #cta-strip button:hover { opacity: 1; }
 .cta-inner { display: flex; align-items: center; gap: 0; }
 @media(max-width:600px){
-  #cta-strip { padding: 12px 18px; gap:12px; }
-  #cta-strip p { display:none; }
+  #cta-strip { padding: 7px 14px 7px 18px; gap:12px; }
+  #cta-strip p { display:block; font-size:.8rem; }
+  #cta-strip a { padding: 0 14px; height: 32px; font-size:.64rem; letter-spacing:.12em; }
+  #cta-strip button { margin-left: 6px; }
 }
 
 /* ── BUTTONS ── */
@@ -428,7 +430,7 @@ nav.menu-open { z-index:1200; }
   top: 0; left: 0; right: 0;
   height: 100vh;
   display: flex; align-items: flex-start; justify-content: center;
-  padding-top: clamp(60px, 12vh, 120px);
+  padding-top: clamp(56px, 10vh, 110px);
   z-index: 200;
   pointer-events: none;
   background: var(--bone);
@@ -439,8 +441,8 @@ nav.menu-open { z-index:1200; }
 @keyframes stageIn { to { opacity: 1; } }
 
 #logo-stage img {
-  width: clamp(200px, 30vw, 380px);
-  height: clamp(200px, 30vw, 380px);
+  width: min(clamp(200px, 30vw, 380px), 30vh);
+  height: min(clamp(200px, 30vw, 380px), 30vh);
   object-fit: contain;
   display: block;
   will-change: transform, opacity;
@@ -458,6 +460,23 @@ nav.menu-open { z-index:1200; }
   font-family:'Playfair Display',serif; font-style:italic;
   font-size:clamp(.85rem,1.6vw,1.05rem); line-height:1.5;
   color:var(--obsidian); opacity:.5; margin-top:14px;
+}
+
+.stage-what {
+  font-family:'DM Sans',sans-serif; font-size:clamp(.92rem,1.4vw,1.05rem); line-height:1.6;
+  color:var(--obsidian); opacity:.78; max-width:30em; margin:26px auto 0; padding:0 24px;
+}
+.stage-cta { margin-top:26px; pointer-events:auto; }
+@media(max-width:600px){
+  #logo-stage { padding-top: clamp(48px, 9vh, 90px); }
+  #logo-stage img { width:170px; height:170px; }
+  .stage-wordmark { margin-top:20px; }
+  .stage-what { margin-top:20px; }
+  .stage-cta { margin-top:22px; }
+}
+@media(max-height:640px){
+  #logo-stage img { width:130px; height:130px; }
+  .stage-tagline { display:none; }
 }
 
 /* Hero background ghost — only visible once stage has receded */
@@ -1365,10 +1384,10 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
 
 <!-- STICKY CTA STRIP -->
 <div id="cta-strip">
-  <p>Ready to define your next epoch?</p>
+  <p>Free 30-minute discovery call.</p>
   <div class="cta-inner">
-    <a href="#contact">Begin Your Evolution →</a>
-    <button onclick="document.getElementById('cta-strip').classList.remove('visible');document.getElementById('cta-strip').style.display='none'">✕</button>
+    <a href="#contact">Book a Call →</a>
+    <button type="button" id="cta-close" aria-label="Hide this bar">✕</button>
   </div>
 </div>
 
@@ -1409,6 +1428,8 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     <div id="stage-text">
       <div class="stage-wordmark">AiOSAURUS</div>
       <div class="stage-tagline">The power of tomorrow,<br>for the heart of today.</div>
+      <p class="stage-what">Custom AI agents and private models for your business, grounded in your own data and running where you decide.</p>
+      <a href="#contact" class="btn btn-dark stage-cta">Book a Free Discovery Call</a>
     </div>
   </div>
 </div>
@@ -1793,7 +1814,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
         <a href="#contact-form" class="btn btn-outline tier-cta">Book Discovery Call</a>
       </div>
       <div class="tier tier-featured">
-        <div class="tier-badge">Most Popular</div>
+        <div class="tier-badge">Our Core Work</div>
         <div class="tier-tag">Core</div>
         <div class="tier-name">Agent Deployment</div>
         <div class="tier-price">Custom Scope</div>
@@ -2119,7 +2140,13 @@ const nav = document.getElementById('nav');
 const sideLogo = document.getElementById('side-logo');
 const sfill = document.getElementById('sfill');
 const ctaStrip = document.getElementById('cta-strip');
-let ctaDismissed = false;
+let ctaDismissed = sessionStorage.getItem('ctaDismissed') === '1';
+const recordEl  = document.getElementById('record');
+const contactEl = document.getElementById('contact');
+document.getElementById('cta-close').addEventListener('click', () => {
+  ctaDismissed = true; ctaStrip.classList.remove('visible');
+  try { sessionStorage.setItem('ctaDismissed', '1'); } catch(e) {}
+});
 // ── SCROLL-DRIVEN LOGO ──
 const logoStage    = document.getElementById('logo-stage');
 const stageImg     = document.getElementById('stage-logo');
@@ -2181,7 +2208,12 @@ updateLogoScroll(window.scrollY);
 function onScroll(){
   const sy=window.scrollY, total=document.body.scrollHeight-window.innerHeight;
   nav.classList.toggle('scrolled',sy>50);
-  if(!ctaDismissed) ctaStrip.classList.toggle('visible', sy > window.innerHeight * .6);
+  // Bar appears once The Record has been read, and steps aside at Contact.
+  if(!ctaDismissed){
+    const afterRecord = recordEl.getBoundingClientRect().bottom < window.innerHeight * .5;
+    const atContact   = contactEl.getBoundingClientRect().top < window.innerHeight;
+    ctaStrip.classList.toggle('visible', afterRecord && !atContact);
+  }
   sfill.style.height=Math.min(100,(sy/total)*100)+'%';
   sideLogo.classList.toggle('visible',sy>180);
   // Hide scroll arrow once user starts scrolling
