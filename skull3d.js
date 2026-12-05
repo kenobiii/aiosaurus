@@ -18,7 +18,7 @@
 
   const OVER = 1.24;      // canvas is this much bigger than the image box, room to tilt
   const DEPTH = 0.28;     // relief depth, in image widths
-  const STEP = 2;         // grid spacing in source pixels
+  let STEP = 2;           // grid spacing in source pixels (raised for big maps)
 
   function load(src) {
     return new Promise((res, rej) => {
@@ -79,6 +79,7 @@
 
   Promise.all([load(img.currentSrc || img.src), load('skull3d-depth.png')]).then(([colour, depth]) => {
     const W = depth.width, H = depth.height;
+    STEP = Math.max(2, Math.ceil(Math.max(W, H) / 132)); // keep the grid under 65k vertices
     const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
     const x2 = c2.getContext('2d', { willReadFrequently: true }); x2.drawImage(depth, 0, 0);
     const px = x2.getImageData(0, 0, W, H).data;
