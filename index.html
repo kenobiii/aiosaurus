@@ -1107,6 +1107,29 @@ h1.hero-title {
 .i-step { opacity:.3; animation: iStep 2.4s ease-in-out infinite; }
 @keyframes iStep { 0%{ opacity:.3 } 15%{ opacity:1 } 55%,100%{ opacity:.3 } }
 
+/* ── PHOTO SPECIMENS: realistic icons inside the coin ring ── */
+.specimen.photo { width:92px; height:92px; overflow:visible; }
+.specimen.photo img { position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px);
+  border-radius:50%; object-fit:cover; z-index:1;
+  -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 71%); mask-image: radial-gradient(circle, #000 62%, transparent 71%);
+  animation: pBreathe 9s ease-in-out infinite; }
+.specimen.photo::before { z-index:2; inset:3px; }
+.specimen.photo::after { content:''; position:absolute; inset:6px; border-radius:50%; z-index:3; pointer-events:none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255,240,220,.22) 50%, transparent 62%) -120% 0 / 250% 100% no-repeat;
+  animation: pSheen 6s ease-in-out infinite; }
+@keyframes pBreathe { 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.05) } }
+@keyframes pSheen { 0%,55%{ background-position:-120% 0 } 85%,100%{ background-position:220% 0 } }
+.p-eye img { animation: pBlink 5.5s ease-in-out infinite; }
+@keyframes pBlink { 0%,45%,51%,100%{ clip-path: ellipse(50% 50% at 50% 50%) } 48%{ clip-path: ellipse(50% 3% at 50% 50%) } }
+.p-amber img { animation: pBreathe 9s ease-in-out infinite, pAmber 4s ease-in-out infinite; }
+@keyframes pAmber { 0%,100%{ filter:brightness(1) saturate(1) } 50%{ filter:brightness(1.2) saturate(1.2) } }
+.p-amber { box-shadow: 0 0 0 0 rgba(255,150,40,0); animation: pAmberGlow 4s ease-in-out infinite; }
+@keyframes pAmberGlow { 50%{ box-shadow: 0 0 26px rgba(255,150,40,.22) } }
+.p-egg img, .p-bone img { animation: pRock 5s ease-in-out infinite; }
+@keyframes pRock { 0%,55%,100%{ transform:rotate(0) scale(1.02) } 65%{ transform:rotate(-5deg) scale(1.02) } 75%{ transform:rotate(4deg) scale(1.02) } 85%{ transform:rotate(-2deg) scale(1.02) } }
+.p-waves { position:absolute; left:100%; top:50%; width:22px; height:44px; margin-left:4px; transform:translateY(-50%);
+  overflow:visible; fill:none; stroke:#E04545; stroke-width:1.6; stroke-linecap:round; z-index:4; }
+
 /* ── SPECIMEN CARDS: ghost numeral, crop marks, strata, highlighted line ── */
 .t-card, .f-item { position:relative; overflow:hidden;
   --cm: rgba(224,69,69,.55);
@@ -1132,7 +1155,7 @@ h1.hero-title {
 .t-card.in .hl, .friction-grid.in .hl { background-size:100% 1px; }
 .t-card .t-glyph { margin-bottom:26px; }
 .t-card::before { z-index:2; }
-.f-item { display:grid; grid-template-columns:76px 1fr; gap:22px; align-items:start; padding:26px 28px; }
+.f-item { display:grid; grid-template-columns:92px 1fr; gap:22px; align-items:start; padding:26px 28px; }
 .f-item h3 { font-size:1.12rem; }
 @media(max-width:800px){
   .f-item { grid-template-columns:1fr; gap:16px; }
@@ -1563,17 +1586,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     </div>
     <div class="friction-grid reveal d1">
       <div class="f-item" data-n="01">
-        <span class="f-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M24 4 C31 15 39 22 39 31 A15 15 0 0 1 9 31 C9 22 17 15 24 4 Z" fill="#BB2121" fill-opacity=".16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <g class="i-drift">
-              <path d="M18 30 L29 25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <circle cx="16.8" cy="29" r="1.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="17.8" cy="31.8" r="1.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <circle cx="29.2" cy="23.4" r="1.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="30.4" cy="26.2" r="1.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </g>
-            <path class="i-glint" d="M15 22 C16 18.5 18 15.5 20.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".9"/>
-          </svg>
-        </span>
+        <span class="f-glyph specimen photo p-amber"><img src="/icons/amber.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
         <div class="f-text">
         <div class="f-num">01</div>
         <h3>Siloed Data</h3>
@@ -1581,17 +1594,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
         </div>
       </div>
       <div class="f-item" data-n="02">
-        <span class="f-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <g class="i-half-l">
-              <path d="M22.5 19 L12 19 A4 4 0 1 0 8 24 A4 4 0 1 0 12 29 L22 29 L24 25.5 L21 22 Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </g>
-            <g class="i-half-r">
-              <path d="M22.5 19 L36 19 A4 4 0 1 1 40 24 A4 4 0 1 1 36 29 L22 29 L24 25.5 L21 22 Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </g>
-            <path class="i-crackline" d="M23.5 14.5 L22.5 19 L21 22 L24 25.5 L22 29 L23 33.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#E04545"/>
-          </svg>
-        </span>
+        <span class="f-glyph specimen photo p-bone"><img src="/icons/bone.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
         <div class="f-text">
         <div class="f-num">02</div>
         <h3>Fragile Workflows</h3>
@@ -1599,18 +1602,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
         </div>
       </div>
       <div class="f-item" data-n="03">
-        <span class="f-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M3 38 L45 38" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none" stroke-opacity=".35"/><circle cx="3" cy="38" r="1.6" fill="#E04545"/><circle cx="45" cy="38" r="1.6" fill="#E04545"/>
-            <g class="i-step" style="animation-delay:0.00s" transform="translate(11 18) rotate(90) scale(1.3)"><ellipse cx="0" cy="0.6" rx="2.1" ry="1.7" fill="currentColor"/><ellipse cx="0" cy="-4" rx=".9" ry="2.8" fill="currentColor"/><ellipse cx="-2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(-32 -2.6 -3)"/><ellipse cx="2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(32 2.6 -3)"/></g>
-<g class="i-step" style="animation-delay:0.50s" transform="translate(24 30) rotate(90) scale(1.3)"><ellipse cx="0" cy="0.6" rx="2.1" ry="1.7" fill="currentColor"/><ellipse cx="0" cy="-4" rx=".9" ry="2.8" fill="currentColor"/><ellipse cx="-2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(-32 -2.6 -3)"/><ellipse cx="2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(32 2.6 -3)"/></g>
-<g class="i-step" style="animation-delay:1.00s" transform="translate(37 18) rotate(90) scale(1.3)"><ellipse cx="0" cy="0.6" rx="2.1" ry="1.7" fill="currentColor"/><ellipse cx="0" cy="-4" rx=".9" ry="2.8" fill="currentColor"/><ellipse cx="-2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(-32 -2.6 -3)"/><ellipse cx="2.6" cy="-3" rx=".8" ry="2.4" fill="currentColor" transform="rotate(32 2.6 -3)"/></g>
-            
-            
-            
-            
-          </svg>
-        </span>
+        <span class="f-glyph specimen photo p-tracks"><img src="/icons/tracks.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
         <div class="f-text">
         <div class="f-num">03</div>
         <h3>The Human Bridge</h3>
@@ -1805,18 +1797,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     <div class="trinity">
       <div class="t-card reveal" data-n="01">
         <!-- Grounded Truth: data crystal on a grid base — foundation, bedrock -->
-        <span class="t-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path class="i-brow" d="M7 15 C16 8 31 8 41 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".45"/>
-            <path class="i-brow" d="M11 11 l2 -3 M18 8.5 l1.5 -3 M26 8 l.5 -3.2 M33 9 l-.4 -3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".35"/>
-            <g class="i-blink">
-              <path d="M5 26 C13 15 35 15 43 26 C35 37 13 37 5 26 Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <circle cx="24" cy="26" r="8.5" fill="#BB2121" fill-opacity=".22" stroke="#E04545" stroke-width="1.1"/>
-              <ellipse class="i-pupil" cx="24" cy="26" rx="1.8" ry="7.2" fill="currentColor"/>
-              <circle cx="27" cy="22.5" r="1.2" fill="currentColor" fill-opacity=".8"/>
-            </g>
-          </svg>
-        </span>
+        <span class="t-glyph specimen photo p-eye"><img src="/icons/eye.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
         <span class="t-callsign">BLUE</span>
         <span class="t-num">01 / Vision</span>
         <h3>Machines That Watch</h3>
@@ -1824,19 +1805,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
       </div>
       <div class="t-card reveal d1" data-n="02">
         <!-- Agents That Think: neural nodes in a circle — reasoning, deliberation -->
-        <span class="t-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M6 39 C6 31 6.5 23 9.5 17.5 C12.5 12.5 19.5 11 27.5 11.5 C33 12 38 13.5 40.8 15.5 C42.4 17 41.9 19.1 40.2 19.4 L22.5 21.6 L18.5 24.6 L34.5 28.5 C36.8 29.2 36.9 31.8 34.8 32.4 C28.5 34 22.5 34.2 17.5 33.5 C15.5 35 14.2 37 14 39.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <path d="M38.2 19.7 l-.9 2 l-1.1 -1.9 l-.9 2 l-1.1 -1.8 l-.9 2 l-1.1 -1.8 l-.9 1.9 l-1.1 -1.7 l-.9 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1"/>
-            <path d="M21.8 25.4 l.8 -2 l1 2.3 l.8 -1.9 l1 2.3 l.8 -1.9 l1 2.3 l.8 -1.8 l1 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1"/>
-            <path d="M16 15.2 C19 13 23 12.8 26 13.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".45"/>
-            <circle cx="22.5" cy="16.4" r="1.7" fill="#E04545"/>
-            <circle cx="37.2" cy="15.6" r=".9" fill="currentColor"/>
-            <path class="i-wave" d="M43.5 21.5 a5.5 5.5 0 0 1 0 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#E04545"/>
-            <path class="i-wave" d="M46.5 19 a9 9 0 0 1 0 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#E04545"/>
-            <path class="i-wave" d="M49.5 16.5 a12.5 12.5 0 0 1 0 18.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#E04545"/>
-          </svg>
-        </span>
+        <span class="t-glyph specimen photo p-rex"><img src="/icons/rex.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><svg class="p-waves" viewBox="0 0 20 40" aria-hidden="true"><path class="i-wave" d="M3 13 a8 8 0 0 1 0 14" /><path class="i-wave" d="M8 8 a14 14 0 0 1 0 24" /><path class="i-wave" d="M13 3 a20 20 0 0 1 0 34" /></svg></span>
         <span class="t-callsign">ECHO</span>
         <span class="t-num">02 / Communication</span>
         <h3>Answers From Your Own Shelf</h3>
@@ -1844,17 +1813,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
       </div>
       <div class="t-card reveal d2" data-n="03">
         <!-- The End State: converging paths rising to a single point — harmony, ascent -->
-        <span class="t-glyph specimen">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M9 42 C15 39 33 39 39 42 M12 44.5 C18 42.5 30 42.5 36 44.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".4"/>
-            <g class="i-wobble">
-              <path d="M24 6 C32 6 37.5 18 37.5 27 C37.5 35 31.5 40.5 24 40.5 C16.5 40.5 10.5 35 10.5 27 C10.5 18 16 6 24 6 Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              <path d="M15 18 l1.5 1 M31 30 l1.5 -.6 M18 32 l1 .8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity=".35"/>
-              <path class="i-crack" d="M11.5 23 L16 26 L19.5 21 L24 27 L28 21.5 L32 25.5 L36.5 22.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#E04545"/>
-              <circle class="i-glow" cx="24" cy="26" r="2.2" fill="#E04545"/>
-            </g>
-          </svg>
-        </span>
+        <span class="t-glyph specimen photo p-egg"><img src="/icons/egg.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
         <span class="t-callsign">DELTA</span>
         <span class="t-num">03 / Creation</span>
         <h3>Drafting, In Your Voice</h3>
