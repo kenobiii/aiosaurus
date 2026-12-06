@@ -1188,17 +1188,18 @@ h1.hero-title {
   overflow:visible; fill:none; stroke:#E04545; stroke-width:1.6; stroke-linecap:round; z-index:4; }
 
 /* ── Problem cards in motion ── */
+.specimen .drill, .shaving, .snap-flash, .dust, .crack-glow { z-index:2; }
 .p-amber .p-stack img, .p-bone .p-stack img, .p-fieldhat .p-stack img { animation:none; }
 /* drill: slides in, bores into the amber, pulls out with the sample */
-.drill { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.specimen .drill { position:absolute; inset:6px; width:calc(100% - 12px); height:calc(100% - 12px); overflow:visible; }
 .drill-move { animation: drillMove 7s cubic-bezier(.45,.05,.3,1) infinite; }
 @keyframes drillMove {
-  0%,8%    { transform:translateX(-215px); }
-  24%      { transform:translateX(-46px); }
-  28%      { transform:translateX(-44px); }
-  56%      { transform:translateX(-4px); }
-  64%      { transform:translateX(-4px); }
-  84%,100% { transform:translateX(-215px); }
+  0%,8%    { transform:translateX(-118px); }
+  24%      { transform:translateX(-26px); }
+  28%      { transform:translateX(-24px); }
+  56%      { transform:translateX(-3px); }
+  64%      { transform:translateX(-3px); }
+  84%,100% { transform:translateX(-118px); }
 }
 .dna { opacity:0; animation: dna 7s ease-in-out infinite; }
 @keyframes dna { 0%,58% { opacity:0 } 64%,82% { opacity:1 } 86%,100% { opacity:0 } }
@@ -1732,7 +1733,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     </div>
     <div class="friction-grid reveal d1">
       <div class="f-item" data-n="01">
-        <span class="f-glyph specimen photo p-amber"><span class="p-stack"><img src="/icons/amber.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><svg class="drill" viewBox="0 0 320 320" aria-hidden="true">
+        <span class="f-glyph specimen photo p-amber"><span class="p-stack"><img src="/icons/amber.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><svg class="drill" viewBox="0 0 320 320" aria-hidden="true">
             <defs>
               <linearGradient id="steel" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox">
                 <stop offset="0" stop-color="#5b6066"/><stop offset=".35" stop-color="#e9edf1"/>
@@ -1743,7 +1744,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
                 <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="14 0" dur=".18s" repeatCount="indefinite" additive="sum"/>
               </pattern>
             </defs>
-            <g transform="translate(176 142) rotate(132.4)">
+            <g transform="translate(176 142) rotate(132.4) scale(1.9)">
               <g class="drill-move">
                 <path d="M0 0 L-20 -6 L-20 6 Z" fill="url(#steel)"/>
                 <rect x="-112" y="-6" width="92" height="12" fill="url(#steel)"/>
@@ -1753,7 +1754,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
               </g>
             </g>
           </svg>
-          <span class="shaving s1"></span><span class="shaving s2"></span><span class="shaving s3"></span><span class="shaving s4"></span></span></span>
+          <span class="shaving s1"></span><span class="shaving s2"></span><span class="shaving s3"></span><span class="shaving s4"></span></span>
         <div class="f-text">
         <div class="f-num">01</div>
         <h3>Siloed Data</h3>
