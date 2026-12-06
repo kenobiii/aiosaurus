@@ -431,6 +431,20 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 #scene .dymo { position:absolute; left:auto; right:calc(100% - var(--sl) - var(--sw)); top:calc(var(--st) - 4.6%);
   transform:rotate(-1.2deg); z-index:8; font-size:clamp(6.5px, .72vw, 10px); }
 @media (max-aspect-ratio: 1/1) { #scene .dymo { top:calc(var(--st) + var(--sh) + 1.2%); font-size:7px; right:calc(100% - var(--sl) - var(--sw) - 1%); } }
+
+/* dialogs sized to the monitor's screen (everything in em, scaled from the screen width) */
+#scene { container-type:inline-size; --swn:35.34; }
+@media (max-aspect-ratio: 1/1) { #scene { --swn:73.18; } }
+#scene .w95 { width:calc(var(--sw) * .92); max-width:none; padding:.25em; animation:none;
+  font-size:max(8px, calc(var(--swn) / 34 * 1cqw)); line-height:1.35; }
+#scene .w95-title { font-size:1em; padding:.3em .3em .3em .6em; }
+#scene .w95-x { width:1.6em; height:1.35em; font-size:.8em; }
+#scene .w95-body { gap:.9em; padding:.9em .9em .3em; }
+#scene .w95-icon { width:2.5em; height:2.5em; }
+#scene .w95-text p { margin:0 0 .55em; }
+#scene .w95-btns { flex-direction:row; flex-wrap:nowrap; gap:.5em; padding:.3em .8em .8em; }
+#scene .w95-btn { flex:1 1 auto; min-width:0; font-size:1em; padding:.5em .6em; white-space:nowrap; }
+#scene .w95-btn:active { padding:.6em .5em .4em .7em; }
 </style>
 </head>
 <body>
@@ -466,9 +480,9 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
     <div class="w95-title"><span id="w-auth-t">Park Security — Authorization Required</span><span class="w95-x" aria-hidden="true">✕</span></div>
     <div class="w95-body"><svg class="w95-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L31 29 H1 Z" fill="#ffd400" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><rect x="14.4" y="10" width="3.2" height="11" fill="#000"/><rect x="14.4" y="23.2" width="3.2" height="3.2" fill="#000"/></svg>
       <div class="w95-text">
-        <p><b>Risk: CATASTROPHIC.</b> Guests within reach in about 6 minutes.</p>
-        <p>ECHO recommends DELTA: lock down zone C, move guests to shelters and hold the trams.</p>
-        <p>Authorize zone C lockdown?</p>
+        <p><b>Risk: CATASTROPHIC.</b> Guests within reach in ~6 min.</p>
+        <p>ECHO recommends: lock down zone C, shelter the guests, hold the trams.</p>
+        <p>Authorize the lockdown?</p>
       </div>
     </div>
     <div class="w95-btns"><button id="yes" class="w95-btn is-default">Authorize lockdown</button><button id="no" class="w95-btn">Not yet</button></div>
@@ -480,7 +494,7 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
     </div>
     <div class="w95-btns">
       <button id="back-btn" class="w95-btn is-default">← Back to AiOSAURUS</button>
-      <button id="contact-btn" class="w95-btn">Book a discovery call</button>
+      <button id="contact-btn" class="w95-btn">Book a call</button>
       <button id="replay2" class="w95-btn">Replay</button>
     </div>
   </div>
@@ -644,8 +658,8 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
     cur.style.display = 'none';
     showDone('Epoch Island — Incident closed', [
       ['Guests exposed: 0. Injuries: 0.', ''],
-      ['', 'BLUE saw it, ECHO weighed it, a person decided, and DELTA carried it out, in under two minutes.'],
-      ['', 'That is what AiOSAURUS builds: systems that see, weigh and act, with a human in charge.']
+      ['', 'BLUE saw it, ECHO weighed it, a person decided, DELTA acted. Under two minutes.'],
+      ['', 'AiOSAURUS builds systems that see, weigh and act, with a human in charge.']
     ]);
   }
 
@@ -664,7 +678,7 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
     cur.style.display = 'none';
     showDone('Second approval required', [
       ['Lockdown on hold.', 'The park director has been paged.'],
-      ['', 'Some decisions need more than a single voice. AiOSAURUS lets you set who approves what, and in what order.']
+      ['', 'Some decisions need more than one voice. AiOSAURUS lets you set who approves what, and in what order.']
     ]);
   }
 
