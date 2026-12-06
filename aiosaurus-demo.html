@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AiOSAURUS — Orchestrator Terminal</title>
+<title>AiOSAURUS — Park Security Walkthrough</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* SCOPE: page reset & root layout. Full-bleed dark stage for the CRT screen. */
@@ -325,8 +325,11 @@ body { background:#0b0906; }
   .recess { padding:8px; border-radius:16px / 13px; }
   .recess #replay-bar { left:14px; right:14px; font-size:9px; justify-content:flex-start; }
   .recess #replay-bar .label { display:none; }
+  .recess #replay-bar { top:auto; bottom:-8px; transform:translateY(100%); justify-content:flex-end; right:34px; left:auto; z-index:7; }
+  .recess #replay { background:#d6ccb0; }
   .dymo { right:12px; font-size:7.5px; padding:5px 7px 4px; letter-spacing:.1em; }
   .badge { font-size:9.5px; }
+  .badge em { display:none; }
   #crt { max-height:58vh; }
 }
 
@@ -346,11 +349,11 @@ body { background:#0b0906; }
 <div id="stage">
   <div class="monitor">
   <div class="bezel">
-  <span class="dymo">Illustrative walkthrough · scripted · not a live system</span>
+  <span class="dymo">Illustrative · fictional park · scripted, not a live system</span>
   <div class="recess">
 
   <div id="replay-bar">
-    <span class="label">aiosaurus :: orchestrator.tty</span>
+    <span class="label">epoch island :: park security</span>
     <button id="replay">↻ Replay</button>
   </div>
 
@@ -366,11 +369,11 @@ body { background:#0b0906; }
 
     <div id="auth">
       <div class="auth-title">┌── AUTHORIZATION REQUIRED ──┐</div>
-      <div class="auth-line">&nbsp;&nbsp;ECHO recommends DELTA activation.</div>
-      <div class="auth-line spaced">&nbsp;&nbsp;Authorize full-spectrum response?</div>
+      <div class="auth-line">&nbsp;&nbsp;ECHO recommends DELTA: lock down zone C, move guests to shelters, hold the trams.</div>
+      <div class="auth-line spaced">&nbsp;&nbsp;Authorize zone C lockdown?</div>
       <div class="auth-buttons">
-        <button id="yes" class="btn-yes">[ Y ] AUTHORIZE</button>
-        <button id="no" class="btn-no">[ N ] DENY</button>
+        <button id="yes" class="btn-yes">[ Y ] AUTHORIZE LOCKDOWN</button>
+        <button id="no" class="btn-no">[ N ] NOT YET</button>
       </div>
     </div>
 
@@ -378,7 +381,7 @@ body { background:#0b0906; }
       <div class="dn-logo">AiOSAURUS<span class="dn-spark">✦</span></div>
       <div class="dn-eyebrow">Multi-Level Approval</div>
       <div class="dn-body">
-        Some workflows require more than a single voice.<br>
+        Some decisions require more than a single voice.<br>
         Configure who approves what — and in what order.
       </div>
       <button id="contact-btn" class="btn-contact">Contact Us →</button>
@@ -386,7 +389,7 @@ body { background:#0b0906; }
   </div>
   </div>
   <div class="chin">
-    <span class="badge">AiOSAURUS <em>Terminal 3</em></span>
+    <span class="badge">AiOSAURUS <em>Control room · Terminal 3</em></span>
     <span class="vents" aria-hidden="true"></span>
     <span class="led" aria-hidden="true"></span>
   </div>
@@ -470,7 +473,9 @@ body { background:#0b0906; }
     });
   }
 
-  // ── ACT 1: BLUE detection + ECHO orchestration → HITL prompt ──
+  // ── The scenario: a dinosaur reserve open to the public. BLUE watches,
+  //    ECHO weighs who is at risk, a human decides, DELTA carries it out. ──
+  // ── ACT 1: BLUE detects, ECHO assesses → HITL prompt ──
   async function runIntro() {
     out.innerHTML = '';
     auth.style.display = 'none';
@@ -478,23 +483,26 @@ body { background:#0b0906; }
     replay.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('aiosaurus orchestrator v1.4.2 — ready', '#9bc99e', 200);
-    await line('> _', '#aaffba', 400);
-    await typeText('> initiate workflow --listen', '#cfe8d0', 32, 600);
+    await line('EPOCH ISLAND SAURIAN RESERVE — PARK SECURITY', '#eafff0', 200);
+    await line('guests on site: 2,418 · paddocks: 14 · status: ALL CLEAR', '#9bc99e', 300);
+    await line('', '', 150);
+    await line('aiosaurus orchestrator v1.4.2 — watching', '#9bc99e', 300);
+    await typeText('> watch --all-paddocks', '#cfe8d0', 32, 500);
     await line('', '', 200);
 
-    // BLUE
-    await line('[BLUE  :: ' + ts(0) + '] anomaly detected. perimeter signal abnormal.', '#a3d8ff', 400);
-    await line('[BLUE  :: ' + ts(1) + '] tracing process tree...', '#a3d8ff', 500);
-    await line('[BLUE  :: ' + ts(2) + '] credential pattern: inconsistent.', '#a3d8ff', 500);
-    await line('[BLUE  :: ' + ts(2) + '] >> threat confirmed. handoff to ECHO.', '#cae6ff', 500);
+    // BLUE: vision
+    await line('[BLUE  :: ' + ts(0) + '] cam P7-04: motion at the fence line. large theropod, adult, 6.1 m.', '#a3d8ff', 500);
+    await line('[BLUE  :: ' + ts(1) + '] P7 east fence: voltage falling. 9,800 V → 1,200 V.', '#a3d8ff', 600);
+    await line('[BLUE  :: ' + ts(2) + '] gate P7-E reports CLOSED. camera shows it open 40 cm.', '#a3d8ff', 600);
+    await line('[BLUE  :: ' + ts(2) + '] >> sensors and cameras disagree. handoff to ECHO.', '#cae6ff', 500);
     await line('', '', 200);
 
-    // ECHO
+    // ECHO: communication / assessment
     await line('[ECHO  :: ' + ts(3) + '] receiving handoff.', '#ffd75f', 400);
-    await line('[ECHO  :: ' + ts(4) + '] calculating impact radius.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(5) + '] standard containment: insufficient.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(6) + '] severity escalated: LEVEL 5', '#ffac3f', 600);
+    await line('[ECHO  :: ' + ts(4) + '] zone C, beside P7: 312 guests. 2 tour trams arriving in 4 min.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(5) + '] keepers near P7: none. nearest team: 9 min away.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(6) + '] standard protocol (send a keeper): too slow.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(7) + '] risk: CATASTROPHIC. guests within reach in ~6 min.', '#ff8a3f', 700);
     await line('[ECHO  :: ' + ts(7) + '] >> human-in-the-loop required.', '#ffd75f', 500);
     await line('', '', 200);
 
@@ -505,42 +513,45 @@ body { background:#0b0906; }
     }, 500);
   }
 
-  // ── ACT 2A: User authorized — DELTA neutralizes, ECHO confirms ──
+  // ── ACT 2A: Authorized — DELTA carries out the lockdown, BLUE confirms, ECHO closes out ──
   async function runResolution() {
     auth.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('[ECHO  :: ' + ts(0) + '] authorization received.', '#ffd75f', 200);
+    await line('[ECHO  :: ' + ts(0) + '] lockdown authorized by: duty manager, control room.', '#ffd75f', 200);
     await line('[ECHO  :: ' + ts(0) + '] activating DELTA.', '#ffd75f', 400);
     await line('', '', 200);
 
     await line('[DELTA :: ' + ts(1) + '] online.', '#ff7676', 400);
-    await line('[DELTA :: ' + ts(1) + '] threat vector analyzed.', '#ff7676', 500);
-    await line('[DELTA :: ' + ts(2) + '] neutralizing.', '#ff7676', 600);
-    await line('[DELTA :: ' + ts(3) + '] perimeter restored.', '#ff7676', 700);
-    await line('[DELTA :: ' + ts(3) + '] >> handing back to ECHO.', '#ffafaf', 600);
+    await line('[DELTA :: ' + ts(1) + '] trams 3 and 5 held at north station.', '#ff7676', 500);
+    await line('[DELTA :: ' + ts(2) + '] zone C gates sealing. shelters 2 and 3 unlocked.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(2) + '] PA + guest app (EN/FR): "Please follow staff to the nearest shelter. You are safe."', '#ff9a9a', 700);
+    await line('[DELTA :: ' + ts(3) + '] backup power routed to P7 fence. 9,800 V restored.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(3) + '] keeper team and vet dispatched to gate P7-E.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(4) + '] >> handing back to ECHO.', '#ffafaf', 500);
     await line('', '', 200);
 
-    await line('[ECHO  :: ' + ts(4) + '] all systems nominal.', '#ffd75f', 400);
-    await line('[ECHO  :: ' + ts(5) + '] authorities notified.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(6) + '] workflow complete.', '#ffd75f', 500);
+    await line('[BLUE  :: ' + ts(5) + '] cam P7-04: animal back inside the paddock. gate P7-E closed (camera confirms).', '#a3d8ff', 700);
+    await line('[ECHO  :: ' + ts(6) + '] guests in the exposure zone: 0. injuries: 0.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(6) + '] incident report drafted for the duty manager to review.', '#ffd75f', 500);
     await line('', '', 200);
 
-    await line('> SYSTEM IDLE', '#9bc99e', 600);
+    await line('> PARK STATUS: ALL CLEAR', '#9bc99e', 600);
 
     cur.style.display = 'none';
     replay.style.display = 'inline-block';
   }
 
-  // ── ACT 2B: User denied — workflow holds, sales hook appears ──
+  // ── ACT 2B: Not authorized — the system holds and asks for a second voice ──
   async function runDenial() {
     auth.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('[ECHO  :: ' + ts(0) + '] authorization withheld.', '#ffd75f', 200);
-    await line('[ECHO  :: ' + ts(1) + '] state preserved. workflow held.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(0) + '] lockdown not authorized.', '#ffd75f', 200);
+    await line('[ECHO  :: ' + ts(1) + '] state preserved. BLUE keeps watching P7.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(1) + '] paging the park director for a second approval.', '#ffd75f', 500);
     await line('', '', 200);
-    await line('ECHO understands. Some workflows require more than a single voice.', '#c8f5d0', 600);
+    await line('Some decisions need more than a single voice.', '#c8f5d0', 600);
     await line('', '', 200);
 
     cur.style.display = 'none';
