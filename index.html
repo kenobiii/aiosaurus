@@ -1157,6 +1157,94 @@ h1.hero-title {
 .p-waves { position:absolute; left:100%; top:50%; width:22px; height:44px; margin-left:4px; transform:translateY(-50%);
   overflow:visible; fill:none; stroke:#E04545; stroke-width:1.6; stroke-linecap:round; z-index:4; }
 
+/* ── Problem cards in motion ── */
+.p-amber .p-stack img, .p-bone .p-stack img, .p-fieldhat .p-stack img { animation:none; }
+/* drill: slides in, bores into the amber, pulls out with the sample */
+.drill { position:absolute; inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.drill-move { animation: drillMove 7s cubic-bezier(.45,.05,.3,1) infinite; }
+@keyframes drillMove {
+  0%,8%    { transform:translateX(-215px); }
+  24%      { transform:translateX(-46px); }
+  28%      { transform:translateX(-44px); }
+  56%      { transform:translateX(-4px); }
+  64%      { transform:translateX(-4px); }
+  84%,100% { transform:translateX(-215px); }
+}
+.dna { opacity:0; animation: dna 7s ease-in-out infinite; }
+@keyframes dna { 0%,58% { opacity:0 } 64%,82% { opacity:1 } 86%,100% { opacity:0 } }
+.shaving { position:absolute; left:63%; top:32%; width:3px; height:3px; border-radius:50%; background:#FFB347; opacity:0;
+  box-shadow:0 0 3px rgba(255,160,60,.8); animation: shave 7s linear infinite; }
+.shaving.s2 { animation-delay:.18s; } .shaving.s3 { animation-delay:.37s; } .shaving.s4 { animation-delay:.55s; }
+@keyframes shave {
+  0%,28% { opacity:0; transform:none; }
+  30% { opacity:1; transform:translate(0,0); }
+  36% { opacity:0; transform:translate(9px,-7px); }
+  38% { opacity:1; transform:translate(0,0); }
+  44% { opacity:0; transform:translate(11px,-3px); }
+  46% { opacity:1; transform:translate(0,0); }
+  52% { opacity:0; transform:translate(7px,-10px); }
+  100% { opacity:0; }
+}
+.p-amber { animation:none; }
+/* bone: bends, snaps apart with a flash and dust, then rests and resets */
+.p-bone .half-l { transform-origin:0% 56%; animation: halfL 4.4s cubic-bezier(.3,.1,.2,1) infinite !important; }
+.p-bone .half-r { transform-origin:100% 28%; animation: halfR 4.4s cubic-bezier(.3,.1,.2,1) infinite !important; }
+@keyframes halfL {
+  0%,30% { transform:none; }
+  40%    { transform:rotate(-2deg); }
+  44%    { transform:translateX(-6px) rotate(-8deg); }
+  48%    { transform:translateX(-5px) rotate(-6deg); }
+  72%    { transform:translateX(-5px) rotate(-6deg); }
+  86%,100% { transform:none; }
+}
+@keyframes halfR {
+  0%,30% { transform:none; }
+  40%    { transform:rotate(2deg); }
+  44%    { transform:translateX(6px) rotate(8deg); }
+  48%    { transform:translateX(5px) rotate(6deg); }
+  72%    { transform:translateX(5px) rotate(6deg); }
+  86%,100% { transform:none; }
+}
+.snap-flash { position:absolute; left:51%; top:44%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,250,235,.95), rgba(255,190,110,.5) 30%, transparent 65%);
+  opacity:0; animation: snapFlash 4.4s ease-out infinite; }
+@keyframes snapFlash { 0%,42% { opacity:0; transform:scale(.4); } 44% { opacity:1; transform:scale(1); } 52%,100% { opacity:0; transform:scale(1.5); } }
+.dust { position:absolute; left:51%; top:44%; width:5px; height:5px; border-radius:50%; background:rgba(214,190,150,.85);
+  filter:blur(.6px); opacity:0; animation: dust 4.4s ease-out infinite; }
+.dust.d1 { --dx:-14px; --dy:-12px; } .dust.d2 { --dx:12px; --dy:-15px; } .dust.d3 { --dx:-6px; --dy:14px; }
+.dust.d4 { --dx:16px; --dy:8px; } .dust.d5 { --dx:-18px; --dy:3px; }
+@keyframes dust { 0%,43% { opacity:0; transform:none; } 45% { opacity:1; transform:none; } 62%,100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(2.2); } }
+/* lens: glides over the find, enlarging what it passes */
+.lens { position:absolute; left:0; top:0; width:34px; height:34px; border-radius:50%; z-index:2;
+  animation: lensMove 8s cubic-bezier(.45,.05,.4,1) infinite; }
+.lens .glass { position:absolute; inset:0; border-radius:50%; overflow:hidden;
+  background-image:url(/icons/fieldhat.webp); background-size:160px 160px; background-repeat:no-repeat;
+  animation: lensView 8s cubic-bezier(.45,.05,.4,1) infinite;
+  box-shadow: inset 0 0 0 2.5px #2a2119, inset 0 0 0 3.5px #8a6a3a, inset 0 0 8px rgba(0,0,0,.6), 0 3px 6px rgba(0,0,0,.6); }
+.lens .glass::after { content:''; position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.45), rgba(255,255,255,0) 38%); }
+.lens::after { content:''; position:absolute; left:86%; top:80%; width:26px; height:6px; border-radius:3px;
+  background:linear-gradient(#5a3b22,#2b1a0e); transform:rotate(42deg); transform-origin:0 50%; box-shadow:0 2px 3px rgba(0,0,0,.6); }
+@keyframes lensMove {
+  0% { transform:translate(81.0px,75.0px); }
+  16% { transform:translate(43.0px,45.0px); }
+  34% { transform:translate(43.0px,45.0px); }
+  48% { transform:translate(19.0px,47.0px); }
+  60% { transform:translate(19.0px,47.0px); }
+  74% { transform:translate(31.0px,17.0px); }
+  84% { transform:translate(31.0px,17.0px); }
+  100% { transform:translate(87.0px,-13.0px); }
+}
+@keyframes lensView {
+  0% { background-position:-179.0px -167.0px; }
+  16% { background-position:-103.0px -107.0px; }
+  34% { background-position:-103.0px -107.0px; }
+  48% { background-position:-55.0px -111.0px; }
+  60% { background-position:-55.0px -111.0px; }
+  74% { background-position:-79.0px -51.0px; }
+  84% { background-position:-79.0px -51.0px; }
+  100% { background-position:-191.0px 9.0px; }
+}
 /* ── SPECIMEN CARDS: ghost numeral, crop marks, strata, highlighted line ── */
 .t-card, .f-item { position:relative; overflow:hidden;
   --cm: rgba(224,69,69,.55);
@@ -1614,7 +1702,28 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     </div>
     <div class="friction-grid reveal d1">
       <div class="f-item" data-n="01">
-        <span class="f-glyph specimen photo p-amber"><img src="/icons/amber.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
+        <span class="f-glyph specimen photo p-amber"><span class="p-stack"><img src="/icons/amber.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><svg class="drill" viewBox="0 0 320 320" aria-hidden="true">
+            <defs>
+              <linearGradient id="steel" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop offset="0" stop-color="#5b6066"/><stop offset=".35" stop-color="#e9edf1"/>
+                <stop offset=".55" stop-color="#9aa1a8"/><stop offset="1" stop-color="#3b3f44"/>
+              </linearGradient>
+              <pattern id="flutes" width="14" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-38)">
+                <rect width="14" height="40" fill="none"/><rect width="5" height="40" fill="rgba(20,22,26,.55)"/>
+                <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="14 0" dur=".18s" repeatCount="indefinite" additive="sum"/>
+              </pattern>
+            </defs>
+            <g transform="translate(176 142) rotate(132.4)">
+              <g class="drill-move">
+                <path d="M0 0 L-20 -6 L-20 6 Z" fill="url(#steel)"/>
+                <rect x="-112" y="-6" width="92" height="12" fill="url(#steel)"/>
+                <rect x="-112" y="-6" width="92" height="12" fill="url(#flutes)"/>
+                <rect x="-190" y="-7" width="78" height="14" rx="2" fill="url(#steel)"/>
+                <circle class="dna" cx="-3" cy="0" r="4.5" fill="#B3121B"/>
+              </g>
+            </g>
+          </svg>
+          <span class="shaving s1"></span><span class="shaving s2"></span><span class="shaving s3"></span><span class="shaving s4"></span></span></span>
         <div class="f-text">
         <div class="f-num">01</div>
         <h3>Siloed Data</h3>
@@ -1622,7 +1731,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
         </div>
       </div>
       <div class="f-item" data-n="02">
-        <span class="f-glyph specimen photo p-bone"><img src="/icons/bone.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
+        <span class="f-glyph specimen photo p-bone"><span class="p-stack"><img src="/icons/bone-base.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="half-l" src="/icons/bone-l.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="half-r" src="/icons/bone-r.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><span class="snap-flash"></span><span class="dust d1"></span><span class="dust d2"></span><span class="dust d3"></span><span class="dust d4"></span><span class="dust d5"></span></span></span>
         <div class="f-text">
         <div class="f-num">02</div>
         <h3>Fragile Workflows</h3>
@@ -1630,7 +1739,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
         </div>
       </div>
       <div class="f-item" data-n="03">
-        <span class="f-glyph specimen photo p-fieldhat"><img src="/icons/fieldhat.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
+        <span class="f-glyph specimen photo p-fieldhat"><span class="p-stack"><img src="/icons/fieldhat.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><span class="lens"><span class="glass"></span></span></span></span>
         <div class="f-text">
         <div class="f-num">03</div>
         <h3>The Human Bridge</h3>
