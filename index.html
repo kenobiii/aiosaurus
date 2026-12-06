@@ -2,6 +2,8 @@
 <html lang="en" class="no-js">
 <head>
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js')</script>
+<script>/* Opening "Impact": first visit only, never with reduced motion or a deep link. */
+(function(){try{var d=document.documentElement;if(!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introStarted)d.classList.remove('intro')},3000)}}catch(e){}})()</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AiOSAURUS — Defining the Next Epoch</title>
@@ -572,6 +574,24 @@ h1.hero-title {
 @keyframes scrollAnim { 0%{left:-100%} 60%,100%{left:100%} }
 
 /* ── SCROLL ARROW ── */
+/* ── OPENING: THE IMPACT ── */
+#impact { display:none; position:fixed; inset:0; width:100%; height:100%; z-index:400; background:#0A0A0A; cursor:pointer; }
+.intro #impact, #impact.on { display:block; }
+.intro #stage-inner > *, .intro #scroll-arrow, .intro #nav { opacity:0 !important; }
+.intro-reveal #stage-logo { animation: coinIn .9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes coinIn {
+  from { opacity:0; transform:scale(.82); filter:brightness(1.9) sepia(1) saturate(3) hue-rotate(-25deg); }
+  60%  { filter:brightness(1.2) sepia(.4) saturate(1.6) hue-rotate(-10deg); }
+  to   { opacity:1; transform:none; filter:none; }
+}
+.intro-reveal #stage-text > * { animation: wordIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.intro-reveal .stage-wordmark { animation-delay:.25s !important; }
+.intro-reveal .stage-tagline  { animation-delay:.4s !important; }
+.intro-reveal .stage-what     { animation-delay:.55s !important; }
+.intro-reveal .stage-cta      { animation-delay:.7s !important; }
+@keyframes wordIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+#embers { position:absolute; left:0; right:0; bottom:0; width:100%; height:45%; pointer-events:none; }
+
 #scroll-arrow {
   position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
   z-index: 210; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -1528,6 +1548,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
 </div>
 
 <!-- LOGO INTRO STAGE — fixed, full screen, scroll-driven -->
+<canvas id="impact" aria-hidden="true"></canvas>
 <div id="logo-stage">
   <div id="stage-inner">
     <img id="stage-logo" src="mainlogo-1.png" width="300" height="300" decoding="async" alt="AiOSAURUS">
@@ -2904,6 +2925,7 @@ function dReset() {
   <iframe id="demo-iframe" src="" frameborder="0" allowfullscreen></iframe>
 </div>
 
+<script src="impact.js" defer></script>
 <script src="skull3d.js" defer></script>
 <script src="fx.js" defer></script>
 </body>
