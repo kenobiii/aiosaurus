@@ -41,7 +41,7 @@
   const FS = `
     precision mediump float;
     uniform sampler2D uTex, uDepth; uniform mat3 uRotN; uniform vec3 uLight;
-    uniform vec2 uTexel; uniform float uTime;
+    uniform vec2 uTexel; uniform float uTime; uniform float uScan;
     varying vec2 vUV;
     void main(){
       vec4 c = texture2D(uTex, vUV);
@@ -57,7 +57,28 @@
       float mark = smoothstep(.78, .93, lum) * (1. - smoothstep(.06, .16, max(rgb.r,max(rgb.g,rgb.b)) - min(rgb.r,min(rgb.g,rgb.b))));
       vec3 lit = rgb * (.72 + .42*diff) + vec3(1., .93, .82) * spec * .22;
       lit = mix(lit, vec3(1.), mark * (.25 + .25*sin(uTime*1.6)));
-      gl_FragColor = vec4(lit * c.a, c.a);
+      vec4 bronze = vec4(lit * c.a, c.a);
+      // the scan: above the line the fossil is read into data (a grid and depth contours)
+      float depth = texture2D(uDepth, vUV).r;
+      vec2 g = abs(fract(vUV * 42.) - .5);
+      float grid = smoothstep(.43, .5, max(g.x, g.y));
+      // contour lines of even width: scale the band by the local depth slope so flat patches don't fill solid
+      float slope = length(vec2(l - r, d - u)) * 15.;
+      float fd = fract(depth * 15.); float dist = min(fd, 1. - fd);
+      float iso = 1. - smoothstep(0., clamp(slope * .9, .015, .12), dist);
+      // a dark glass fill so the scan reads on the black and the cream halves alike
+      float line = max(grid * .55, iso);
+      vec3 ink = mix(vec3(.05, .05, .07), vec3(1., .33, .27), line) + vec3(1., .88, .8) * iso * .25 * (.4 + diff);
+      float wa = (.62 + .38 * line) * c.a;
+      vec4 digital = vec4(ink * wa, wa);
+      float inEye = 1. - smoothstep(.07, .11, distance(vUV, vec2(.63, .36)));   // only the asterisk in the eye socket
+      float spark = inEye * smoothstep(.82, .95, lum) * (1. - smoothstep(.05, .12, max(rgb.r,max(rgb.g,rgb.b)) - min(rgb.r,min(rgb.g,rgb.b))));
+      digital.rgb = mix(digital.rgb, vec3(1., .3, .26) * c.a, spark * (.75 + .25 * sin(uTime * 3.)));   // the spark in the eye
+      float k = step(vUV.y, uScan);
+      float band = exp(-pow((vUV.y - uScan) / .014, 2.)) * step(.001, uScan) * step(uScan, .999);
+      vec4 col = mix(bronze, digital, k);
+      col += vec4(vec3(1., .6, .5) * band, band * .7) * c.a;
+      gl_FragColor = col;
     }`;
 
   function shader(type, src) {
@@ -121,6 +142,7 @@
     gl.uniform2f(U('uTexel'), 1.5 / W, 1.5 / H);
     gl.uniform1f(U('uScale'), 2 / OVER);
     gl.uniform1f(U('uAspect'), W / H);
+    const uScan = U('uScan');
     const uRot = U('uRot'), uRotN = U('uRotN'), uLight = U('uLight'), uTime = U('uTime');
 
     gl.enable(gl.DEPTH_TEST);
@@ -133,7 +155,7 @@
     // ── input ──
     let ptrX = 0, ptrY = 0;           // -1..1 pointer / gyro target
     let dragX = 0, dragY = 0, dragging = false, lastX = 0, lastY = 0;
-    let yaw = 0, pitch = 0, scrollYaw = 0;
+    let yaw = 0, pitch = 0, scrollYaw = 0, scan = 0;
     // A mouse anywhere on the page steers the skull; touch uses gyro/drag.
     window.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
@@ -192,6 +214,10 @@
       const lx = .35 - ptrX * .35, ly = .55 + ptrY * .2, lz = .75, ll = Math.hypot(lx, ly, lz);
       gl.uniform3f(uLight, lx / ll, ly / ll, lz / ll);
       gl.uniform1f(uTime, t);
+      // scroll-driven scan: starts when the skull is low on screen, finishes as it passes the upper third
+      { const rr = stage.getBoundingClientRect(); const p = (rr.top + rr.height / 2) / innerHeight;
+        const target = Math.max(0, Math.min(1, (.78 - p) / .46));
+        scan += (target - scan) * .12; gl.uniform1f(uScan, scan); }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       requestAnimationFrame(frame);
