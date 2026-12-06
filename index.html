@@ -1618,6 +1618,33 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
   white-space:nowrap; min-width:92px; }
 .rec-fig { font-variant-numeric: tabular-nums lining-nums; }
 .rec-txt { font-size:.8rem; line-height:1.6; opacity:.76; }
+/* compact dig cards: headline + two key figures; the full story opens in place */
+.site { display:block; }
+.site-head h3 { margin-bottom:18px; }
+.site-keys { display:flex; flex-wrap:wrap; gap:10px 28px; margin-bottom:20px; }
+.key { display:flex; align-items:baseline; gap:10px; }
+.key-fig { font-family:'DM Mono',monospace; font-size:1.35rem; color:var(--red-text); min-width:0 !important; }
+.key-txt { font-size:.8rem; line-height:1.4; opacity:.75; max-width:18ch; }
+.site-more > summary { list-style:none; display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase;
+  padding:10px 16px; border:1px solid rgba(10,10,10,.25); background:transparent; transition:background .2s, color .2s, border-color .2s; }
+.site-more > summary::-webkit-details-marker { display:none; }
+.site-more > summary:hover { background:var(--obsidian); color:var(--bone); border-color:var(--obsidian); }
+.site-more > summary:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+.site-more .more-close { display:none; }
+.site-more[open] .more-open { display:none; }
+.site-more[open] .more-close { display:inline; }
+.site-detail { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:44px; align-items:start; margin-top:26px;
+  animation: digOpen .45s cubic-bezier(.16,1,.3,1); }
+@keyframes digOpen { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+@media(max-width:800px){
+  .site-detail { grid-template-columns:1fr; gap:24px; }
+  .site-keys { gap:12px 22px; }
+  .key-fig { font-size:1.2rem; }
+  .spec-cell { padding:16px 18px; }
+  .spectrum { margin:30px 0 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .site-detail { animation:none; } }
 .record-note { font-size:.75rem; line-height:1.7; opacity:.62; margin-top:30px; max-width:760px; }
 @media(max-width:800px){
   .record { padding:80px 22px; }
@@ -1822,13 +1849,21 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
 
     <div class="sites">
       <article class="site reveal">
-        <div class="site-body">
+        <div class="site-head">
           <div class="site-meta">
             <span class="site-tag">Site 001</span>
             <span class="site-tag">Live events</span>
             <span class="site-tag is-mode">Offline</span>
           </div>
           <h3>A finals night that could not depend on the venue Wi-Fi.</h3>
+          <div class="site-keys"><div class="key"><span class="rec-fig key-fig">Zero</span><span class="key-txt">external dependencies at the venue</span></div><div class="key"><span class="rec-fig key-fig">28</span><span class="key-txt">automated tests</span></div></div>
+        </div>
+        <details class="site-more">
+          <summary><span class="more-open">Read the full dig →</span><span class="more-close">Close the dig ↑</span></summary>
+          <div class="site-detail">
+        <div class="site-body">
+          
+          
           <span class="site-lbl">The friction</span>
           <p>Scores, standings, team crests and event branding had to reach the audience screen the instant they changed — in front of a live crowd and on-camera talent. The one thing nobody could guarantee was a working connection at the venue.</p>
           <span class="site-lbl">The excavation</span>
@@ -1842,15 +1877,25 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
           <div class="rec-row"><span class="rec-fig">28</span><span class="rec-txt">automated tests across the bracket engine and state layer</span></div>
           <div class="rec-row"><span class="rec-fig">32&nbsp;KB</span><span class="rec-txt">for the companion draw board — a single file, double-click to run</span></div>
         </div>
+          </div>
+        </details>
       </article>
       <article class="site reveal d1">
-        <div class="site-body">
+        <div class="site-head">
           <div class="site-meta">
             <span class="site-tag">Site 002</span>
             <span class="site-tag">Sport performance</span>
             <span class="site-tag is-mode">Hybrid</span>
           </div>
           <h3>Twenty-one hours of match footage and one coach with no time to watch it.</h3>
+          <div class="site-keys"><div class="key"><span class="rec-fig key-fig">21&nbsp;h</span><span class="key-txt">of match footage processed</span></div><div class="key"><span class="rec-fig key-fig">5.1&nbsp;min</span><span class="key-txt">median to process a 90-minute match</span></div></div>
+        </div>
+        <details class="site-more">
+          <summary><span class="more-open">Read the full dig →</span><span class="more-close">Close the dig ↑</span></summary>
+          <div class="site-detail">
+        <div class="site-body">
+          
+          
           <span class="site-lbl">The friction</span>
           <p>The value was buried in video nobody could afford to sit through. Crucially the brief was for a clip finder, not a statistics engine: surface the candidates and let a human discard the misses in seconds, rather than publish counts that have to be perfect to be safe.</p>
           <span class="site-lbl">The excavation</span>
@@ -1865,15 +1910,25 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
           <div class="rec-row"><span class="rec-fig">1.1&nbsp;h</span><span class="rec-txt">of total compute for the entire 14-match archive</span></div>
           <div class="rec-row"><span class="rec-fig">0.2&nbsp;GB</span><span class="rec-txt">of 23.5&nbsp;GB video memory used — commodity hardware, not a cluster</span></div>
         </div>
+          </div>
+        </details>
       </article>
       <article class="site reveal d2">
-        <div class="site-body">
+        <div class="site-head">
           <div class="site-meta">
             <span class="site-tag">Site 003</span>
             <span class="site-tag">Community operations</span>
             <span class="site-tag is-mode">Frontier</span>
           </div>
           <h3>Coordination that lived, and died, in a group chat.</h3>
+          <div class="site-keys"><div class="key"><span class="rec-fig key-fig">43</span><span class="key-txt">chat commands</span></div><div class="key"><span class="rec-fig key-fig">2</span><span class="key-txt">platforms at full parity</span></div></div>
+        </div>
+        <details class="site-more">
+          <summary><span class="more-open">Read the full dig →</span><span class="more-close">Close the dig ↑</span></summary>
+          <div class="site-detail">
+        <div class="site-body">
+          
+          
           <span class="site-lbl">The friction</span>
           <p>Scheduling, availability, results and recognition were all happening in message threads — unsearchable, unreliable, and impossible to carry from one week to the next.</p>
           <span class="site-lbl">The excavation</span>
@@ -1887,6 +1942,8 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
           <div class="rec-row"><span class="rec-fig">0</span><span class="rec-txt">personal data stored before consent is recorded</span></div>
           <div class="rec-row"><span class="rec-fig">May&nbsp;2026</span><span class="rec-txt">in production, developed continuously since</span></div>
         </div>
+          </div>
+        </details>
       </article>
     </div>
 
