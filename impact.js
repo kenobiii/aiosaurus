@@ -275,7 +275,17 @@
     // The aftermath: Earth stays at the bottom, faded, with the fresh impact site; the smoke rises from it
     const scar = new Image(); scar.src = w >= h ? '/intro/earth-impact-wide.webp' : '/intro/earth-impact-tall.webp';
     const scarStart = performance.now();
-    let net = null;
+    let digi = null;
+    function makeLayers() {                       // offscreen layers: planet (+pixels) and grid, and a pixelated copy
+      const mk = () => { const cv = document.createElement('canvas'); cv.width = ec.width; cv.height = ec.height; return cv; };
+      const cv = mk(), gcv = mk();
+      const pix = document.createElement('canvas');
+      pix.width = Math.max(8, Math.round(scar.naturalWidth / 13)); pix.height = Math.max(8, Math.round(scar.naturalHeight / 13));
+      pix.getContext('2d').drawImage(scar, 0, 0, pix.width, pix.height);
+      const blips = Array.from({ length: 40 }, () => ({ u: Math.random(), v: .1 + Math.random() * .9, period: 1600 + Math.random() * 2600, ph: Math.random() * 4000, red: Math.random() < .3 }));
+      return { cv, ctx: cv.getContext('2d'), gcv, gctx: gcv.getContext('2d'), pix, blips };
+    }
+    addEventListener('resize', () => { digi = null; });
     // One continuous haze: soft puffs rise from below the screen, drift up past the
     // logo and thin out toward the top. Many large, faint, overlapping puffs blend
     // into a single seamless veil (no separate clumps).
@@ -299,50 +309,73 @@
       c.clearRect(0, 0, w, h);
       if (scar.complete && scar.naturalWidth) {
         // keep the planet low: its horizon sits about two-thirds of the way down, below the button
-        const hz = w >= h ? .37 : .40;                    // horizon height within each photo
+        const hz = w >= h ? .37 : .40;
         const sc = Math.max(w / scar.naturalWidth, h / scar.naturalHeight) * (w >= h ? 1 : 1.05);
-        const ew = scar.naturalWidth * sc, eh = scar.naturalHeight * sc;
+        const ew = scar.naturalWidth * sc, eh = scar.naturalHeight * sc, ex = (w - ew) / 2;
         const ey = h * (w >= h ? .7 : .64) - hz * eh;
         const fadeIn = Math.min(1, (now - scarStart) / 1400);
-        c.globalAlpha = .46 * fadeIn;
-        c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
-        // the crater still burns: a slow, gentle warm glow on the crater only (no flashing)
-        const cxp = (w - ew) / 2 + ew * (w >= h ? .542 : .55), cyp = ey + eh * (w >= h ? .575 : .645);
-        const cr = ew * (w >= h ? .16 : .3);
-        const pulse = .5 + .5 * Math.sin(now / 1400);
-        const gl = c.createRadialGradient(cxp, cyp, 0, cxp, cyp, cr);
-        gl.addColorStop(0, `rgba(255,140,60,${(.10 + .06 * pulse) * fadeIn})`);
-        gl.addColorStop(1, 'rgba(255,120,50,0)');
-        c.globalAlpha = 1; c.fillStyle = gl;
-        c.beginPath(); c.ellipse(cxp, cyp, cr, cr * .45, 0, 0, 7); c.fill();
-        // the world, rewired: arcs of light spread out from the impact and stay connected
+        const cxp = ex + ew * (w >= h ? .542 : .55), cyp = ey + eh * (w >= h ? .575 : .645);
         const horizonY = ey + hz * eh;
-        if (!net) {
-          net = Array.from({ length: 22 }, (_, i) => {
-            const tx = rnd(-.05, 1.05) * w, ty = horizonY + (h - horizonY) * rnd(.08, .95);
-            return { tx, ty, delay: 600 + i * 110 + rnd(0, 250), dur: rnd(900, 1500), lift: rnd(.18, .4), ph: rnd(0, 1), sp: rnd(.00012, .00025) };
-          });
-        }
         const age = now - scarStart;
-        c.lineCap = 'round';
-        for (const a of net) {
-          const g = Math.max(0, Math.min(1, (age - a.delay) / a.dur)); if (g <= 0) continue;
-          const mxp = (cxp + a.tx) / 2, myp = Math.max(horizonY - 18, Math.min(cyp, a.ty) - Math.abs(a.tx - cxp) * a.lift);
-          const pt = u => ({ x: (1-u)*(1-u)*cxp + 2*(1-u)*u*mxp + u*u*a.tx, y: (1-u)*(1-u)*cyp + 2*(1-u)*u*myp + u*u*a.ty });
-          c.globalAlpha = .55 * fadeIn; c.strokeStyle = '#D63A30'; c.lineWidth = 1.1;
-          c.beginPath(); c.moveTo(cxp, cyp);
-          for (let k = 1; k <= 24; k++) { const q = pt(g * k / 24); c.lineTo(q.x, q.y); }
-          c.stroke();
-          if (g >= 1) {
-            // a pulse of data travelling out along the arc, and a node at its end
-            const u = (a.ph + age * a.sp) % 1, q = pt(u);
-            c.globalAlpha = .9 * fadeIn; c.fillStyle = '#FFE3C2';
-            c.beginPath(); c.arc(q.x, q.y, 1.6, 0, 7); c.fill();
-            c.globalAlpha = (.55 + .25 * Math.sin(now / 900 + a.ph * 6)) * fadeIn; c.fillStyle = '#E04545';
-            c.beginPath(); c.arc(a.tx, a.ty, 2.4, 0, 7); c.fill();
-          }
+        // ── the world turns digital: a wave spreads from the crash site; behind it the planet
+        //    becomes pixels under a perspective grid ──
+        if (!digi) digi = makeLayers();
+        const R = Math.max(0, Math.min(1, (age - 700) / 4200));
+        const wave = (1 - Math.pow(1 - R, 3)) * w * 1.35;
+        const L = digi, o = L.ctx;
+        o.setTransform(DPR, 0, 0, DPR, 0, 0); o.clearRect(0, 0, w, h);
+        o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+        o.drawImage(scar, ex, ey, ew, eh);
+        if (wave > 0) {
+          o.save(); o.beginPath(); o.ellipse(cxp, cyp, wave, wave * .42, 0, 0, 7); o.clip();
+          o.globalCompositeOperation = 'source-atop'; o.imageSmoothingEnabled = false;
+          o.drawImage(L.pix, ex, ey, ew, eh);                                  // pixelated planet
+          o.imageSmoothingEnabled = true; o.restore();
         }
-        c.globalAlpha = 1;
+        c.globalAlpha = .46 * fadeIn; c.drawImage(L.cv, 0, 0, w, h); c.globalAlpha = 1;
+        // grid layer, masked to the planet
+        const gctx = L.gctx; gctx.setTransform(DPR, 0, 0, DPR, 0, 0); gctx.clearRect(0, 0, w, h);
+        if (wave > 0) {
+          gctx.save(); gctx.beginPath(); gctx.ellipse(cxp, cyp, wave, wave * .42, 0, 0, 7); gctx.clip();
+          gctx.strokeStyle = 'rgba(235,246,255,.9)'; gctx.lineWidth = 1;
+          const vpY = horizonY - (h - horizonY) * .9, rows = 11, drift = (age / 2600) % 1;
+          for (let i = 0; i <= rows; i++) {                                    // receding rows (denser near the horizon)
+            const f = Math.pow((i + drift) / rows, 2.1), y = horizonY + (h - horizonY) * f;
+            gctx.globalAlpha = .25 + .55 * f; gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(w, y); gctx.stroke();
+          }
+          for (let k = -14; k <= 14; k++) {                                    // columns converging on a far vanishing point
+            gctx.globalAlpha = .55; gctx.beginPath();
+            gctx.moveTo(cxp + k * w * .015, horizonY); gctx.lineTo(cxp + (k * w * .16), h + (h - horizonY));
+            gctx.stroke();
+          }
+          for (const b of L.blips) {                                           // cells of data lighting up
+            const life = ((now + b.ph) % b.period) / b.period;
+            if (life > .35) continue;
+            const x = cxp + (b.u - .5) * w * 1.6, y = horizonY + (h - horizonY) * b.v * b.v;
+            if (((x - cxp) / wave) ** 2 + ((y - cyp) / (wave * .42)) ** 2 > 1) continue;
+            const sz = 3 + 9 * b.v;
+            gctx.globalAlpha = .9 * Math.sin(Math.PI * life / .35); gctx.fillStyle = b.red ? '#E04545' : '#EAF6FF';
+            gctx.fillRect(x - sz / 2, y - sz / 4, sz, sz / 2);
+          }
+          gctx.restore();
+          // the leading edge of the wave
+          if (R < 1) {
+            gctx.globalAlpha = (1 - R) * .95; gctx.strokeStyle = '#E04545'; gctx.lineWidth = 2.5;
+            gctx.beginPath(); gctx.ellipse(cxp, cyp, wave, wave * .42, 0, 0, 7); gctx.stroke();
+            gctx.globalAlpha = (1 - R) * .35; gctx.lineWidth = 9;
+            gctx.beginPath(); gctx.ellipse(cxp, cyp, wave, wave * .42, 0, 0, 7); gctx.stroke();
+          }
+          gctx.globalAlpha = 1;
+          gctx.globalCompositeOperation = 'destination-in';                   // keep it on the planet only
+          gctx.drawImage(scar, ex, ey, ew, eh);
+          gctx.globalCompositeOperation = 'source-over';
+          c.globalAlpha = .75 * fadeIn; c.drawImage(L.gcv, 0, 0, w, h); c.globalAlpha = 1;
+        }
+        // ground zero still burns: a slow, gentle warm glow on the crater
+        const cr = ew * (w >= h ? .16 : .3), pulse = .5 + .5 * Math.sin(now / 1400);
+        const gl = c.createRadialGradient(cxp, cyp, 0, cxp, cyp, cr);
+        gl.addColorStop(0, `rgba(255,140,60,${(.12 + .06 * pulse) * fadeIn})`); gl.addColorStop(1, 'rgba(255,120,50,0)');
+        c.fillStyle = gl; c.beginPath(); c.ellipse(cxp, cyp, cr, cr * .45, 0, 0, 7); c.fill();
       }
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
