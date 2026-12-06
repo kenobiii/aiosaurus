@@ -80,6 +80,8 @@
   const SMOKE = BASE.map(b => tint(b, '#2C2622'));
   const EMBER = [emberSprite('#FFC066', 'rgba(255,120,40,.35)'), emberSprite('#D8402A', 'rgba(190,40,25,.3)')];
   const fireball = new Image(); fireball.src = '/intro/fireball.webp';
+  // Earth below: the meteor is falling toward it (wide or tall photo to suit the screen)
+  const earth = new Image(); earth.src = W >= H ? '/intro/earth-wide.webp' : '/intro/earth-tall.webp';
 
   const stars = Array.from({ length: Math.round(W * H / 3200) }, () => ({
     x: rnd(0, W), y: rnd(0, H), r: rnd(.3, 1.4), a: rnd(.2, .95), tw: rnd(0, 6)
@@ -163,6 +165,16 @@
       cx.fillStyle = '#EBE7DD'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
     }
     cx.globalAlpha = 1;
+    if (earth.complete && earth.naturalWidth) {
+      // cover-fit, anchored to the bottom; it creeps a little closer as the meteor falls
+      const zoom = 1 + .05 * (impacted ? 1 : e);
+      const sc = Math.max(W / earth.naturalWidth, H / earth.naturalHeight) * zoom;
+      const ew = earth.naturalWidth * sc, eh = earth.naturalHeight * sc;
+      cx.globalCompositeOperation = 'lighter';         // black space adds nothing: stars stay visible
+      cx.globalAlpha = Math.min(1, t / 400);
+      cx.drawImage(earth, (W - ew) / 2, H - eh, ew, eh);
+      cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+    }
     if (tt > 0) {
       cx.globalCompositeOperation = 'destination-out';
       const g = cx.createRadialGradient(P.x, P.y, tear * .84, P.x, P.y, tear);
