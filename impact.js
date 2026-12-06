@@ -260,26 +260,20 @@
     const size = () => { w = ec.clientWidth; h = ec.clientHeight; ec.width = w * DPR; ec.height = h * DPR; c.setTransform(DPR, 0, 0, DPR, 0, 0); };
     size(); addEventListener('resize', size);
     const HAZE = BASE.map(b => tint(b, '#4A3F37'));
-    const origin = () => { const r = logo.getBoundingClientRect(), sr = stageEl.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, rad: r.width / 2 }; };
-    let O = origin();
-    // Two kinds of smoke: wisps curling up from behind the coin, and a thick
-    // bank that keeps rising from the bottom of the screen.
-    function wisp(age, kind) {
-      const fromCoin = kind === 'coin';
-      const p = fromCoin
-        ? { x: O.x + rnd(-O.rad * .9, O.rad * .9), y: O.y + rnd(-O.rad * .3, O.rad * .5) }
-        : { x: rnd(-.15, 1.15) * w, y: h * rnd(.88, 1.12) };
-      const life = fromCoin ? rnd(9, 15) : rnd(11, 17);
-      return { ...p, kind, vx: rnd(-.14, .14), vy: fromCoin ? -rnd(.12, .34) : -rnd(.3, .62),
-               size: (fromCoin ? rnd(70, 150) : rnd(130, 260)) * S, grow: rnd(.06, .16) * S,
-               rot: rnd(0, 6), vr: rnd(-.002, .002), v: (Math.random() * 3) | 0, life: life * (1 - age), max: life,
-               peak: fromCoin ? rnd(.1, .18) : rnd(.12, .2), ph: rnd(0, 6) };
+    // One continuous haze: soft puffs rise from below the screen, drift up past the
+    // logo and thin out toward the top. Many large, faint, overlapping puffs blend
+    // into a single seamless veil (no separate clumps).
+    function wisp(seedAnywhere) {
+      const life = rnd(18, 26);
+      const y = seedAnywhere ? rnd(-.05, 1.1) * h : h * rnd(1.02, 1.2);
+      return { x: rnd(-.2, 1.2) * w, y, vx: rnd(-.08, .08), vy: -rnd(.38, .7),
+               size: rnd(200, 360) * S, grow: rnd(.08, .18) * S, rot: rnd(0, 6), vr: rnd(-.0015, .0015),
+               v: (Math.random() * 3) | 0, life: seedAnywhere ? life * rnd(.25, .85) : life, max: life,
+               peak: rnd(.1, .15), ph: rnd(0, 6) };
     }
-    const W_ = [
-      ...Array.from({ length: 10 }, () => wisp(rnd(0, .7), 'coin')),
-      ...Array.from({ length: 26 }, () => wisp(rnd(0, .9), 'floor'))
-    ];   // already mid-drift: carries on from the blast
+    // fade by height: densest low on the screen, thinning to nothing near the top
+    const heightFade = y => Math.max(0, Math.min(1, (y / h - .02) / .55));
+    const W_ = Array.from({ length: 42 }, () => wisp(true));
     const E = Array.from({ length: 30 }, () => ({ x: rnd(0, w), y: rnd(h * .45, h), v: rnd(.12, .45), r: rnd(.6, 1.9), ph: rnd(0, 6), red: Math.random() < .6 }));
     let last = performance.now();
     (function step(now) {
@@ -289,10 +283,11 @@
       c.clearRect(0, 0, w, h);
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
-        if (p.life <= 0) { O = origin(); W_[i] = wisp(0, p.kind); continue; }
-        p.x += p.vx + Math.sin(now / 2600 + p.ph) * .18; p.y += p.vy; p.size += p.grow; p.rot += p.vr;
+        if (p.life <= 0 || p.y < -p.size / 2) { W_[i] = wisp(false); continue; }
+        p.x += p.vx + Math.sin(now / 3000 + p.ph) * .15; p.y += p.vy; p.size += p.grow; p.rot += p.vr;
         const age = 1 - p.life / p.max;
-        c.save(); c.globalAlpha = p.peak * Math.sin(Math.PI * age);
+        const env = Math.min(1, age * 4) * Math.min(1, (1 - age) * 3);      // soft in, soft out
+        c.save(); c.globalAlpha = p.peak * env * heightFade(p.y);
         c.translate(p.x, p.y); c.rotate(p.rot); c.drawImage(HAZE[p.v], -p.size / 2, -p.size / 2, p.size, p.size); c.restore();
       }
       for (const e of E) {
