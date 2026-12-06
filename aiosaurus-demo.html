@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AiOSAURUS — Orchestrator Terminal</title>
+<title>AiOSAURUS — Park Security Walkthrough</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* SCOPE: page reset & root layout. Full-bleed dark stage for the CRT screen. */
@@ -65,7 +65,7 @@ body {
   z-index: 5;
 }
 
-/* SCOPE: vignette \u2014 dark corners, brighter center for CRT curvature illusion. */
+/* SCOPE: vignette — dark corners, brighter center for CRT curvature illusion. */
 #crt::after {
   content: '';
   position: absolute; inset: 0;
@@ -75,7 +75,7 @@ body {
   z-index: 6;
 }
 
-/* SCOPE: #flicker \u2014 random opacity flicker layer for CRT instability. */
+/* SCOPE: #flicker — random opacity flicker layer for CRT instability. */
 #flicker {
   position: absolute; inset: 0;
   pointer-events: none;
@@ -85,7 +85,7 @@ body {
   border-radius: 36px / 26px;
 }
 
-/* SCOPE: #scanline \u2014 roving bright scanline that sweeps top-to-bottom. */
+/* SCOPE: #scanline — roving bright scanline that sweeps top-to-bottom. */
 #scanline {
   position: absolute; left: 0; right: 0;
   height: 60px;
@@ -95,13 +95,13 @@ body {
   border-radius: 36px / 26px;
 }
 
-/* SCOPE: terminal output content \u2014 sits above all overlay effects. */
+/* SCOPE: terminal output content — sits above all overlay effects. */
 #output, #cursor, #auth, #denial-card {
   position: relative;
   z-index: 1;
 }
 
-/* SCOPE: #cursor \u2014 blinking phosphor cursor with triple-glow. */
+/* SCOPE: #cursor — blinking phosphor cursor with triple-glow. */
 #cursor { display: inline-block; }
 #bl {
   display: inline-block;
@@ -116,7 +116,7 @@ body {
 }
 @keyframes blinkCursor { 50% { opacity: 0; } }
 
-/* SCOPE: #auth \u2014 HITL authorization prompt that interrupts the flow. */
+/* SCOPE: #auth — HITL authorization prompt that interrupts the flow. */
 #auth {
   display: none;
   margin-top: 20px;
@@ -175,7 +175,7 @@ body {
   color: #c8f5d0;
 }
 
-/* SCOPE: #denial-card \u2014 shown after user denies authorization. AiOSAURUS sales hook. */
+/* SCOPE: #denial-card — shown after user denies authorization. AiOSAURUS sales hook. */
 #denial-card {
   display: none;
   margin-top: 24px;
@@ -232,7 +232,7 @@ body {
   transform: translateY(-1px);
 }
 
-/* SCOPE: #replay-bar \u2014 control bar above the CRT. Replay button shown after a run completes. */
+/* SCOPE: #replay-bar — control bar above the CRT. Replay button shown after a run completes. */
 #replay-bar {
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@ body {
   border-color: #6cff8a;
 }
 
-/* SCOPE: mobile responsive \u2014 reduce padding, tighten font, allow wrap. */
+/* SCOPE: mobile responsive — reduce padding, tighten font, allow wrap. */
 @media (max-width: 720px) {
   body { padding: 16px 12px; }
   #crt {
@@ -279,15 +279,82 @@ body {
   .dn-logo { font-size: 22px; }
   .dn-body { font-size: 12px; }
 }
+
+/* ── LAB + '90s MONITOR ── */
+body { background:#0b0906; }
+#lab-bg { position:fixed; inset:-20px; z-index:0; pointer-events:none;
+  background:#0b0906 url(/intro/lab-wide.webp) center 40% / cover no-repeat;
+  filter: blur(3px) brightness(.55) saturate(1.05); }
+#lab-bg::after { content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 30%, rgba(0,0,0,.7) 85%); }
+@media (max-aspect-ratio: 1/1) { #lab-bg { background-image:url(/intro/lab-tall.webp); } }
+#stage { z-index:1; }
+.monitor { position:relative; margin:0 auto; width:100%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.65)); }
+.bezel { position:relative; border-radius:26px 26px 20px 20px; padding:34px 34px 0;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.35), transparent 55%),
+    linear-gradient(180deg, #ddd3ba 0%, #cfc4a4 45%, #bfb38f 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.18),
+              inset 3px 0 0 rgba(255,255,255,.25), inset -3px 0 0 rgba(0,0,0,.1); }
+.recess { position:relative; padding:16px; border-radius:22px / 18px; background:#1a1914;
+  box-shadow: inset 0 6px 14px rgba(0,0,0,.85), inset 0 -2px 0 rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.5); }
+.recess #replay-bar { position:absolute; left:28px; right:28px; top:-1px; transform:translateY(-100%); margin:0; padding:0 0 6px;
+  color:#6f6650; text-shadow:0 1px 0 rgba(255,255,255,.5); font-size:10px; }
+.recess #replay { color:#3c3627; border-color:rgba(60,54,39,.45); background:rgba(255,255,255,.25); padding:3px 10px; }
+.recess #replay:hover { background:rgba(255,255,255,.45); border-color:#3c3627; }
+.dymo { position:absolute; right:30px; top:-11px; z-index:3; transform:rotate(-1.2deg);
+  background:#141414; color:#f1efe8; font:600 9px/1 'DM Mono', monospace; letter-spacing:.14em; text-transform:uppercase;
+  padding:6px 10px 5px; border-radius:2px; box-shadow:0 2px 3px rgba(0,0,0,.45);
+  text-shadow:0 1px 0 rgba(255,255,255,.15), 0 -1px 0 rgba(0,0,0,.8); }
+.chin { display:flex; align-items:center; gap:16px; padding:14px 6px 16px; }
+.badge { font:700 11px/1 'Playfair Display', serif; letter-spacing:.18em; color:#6a604a;
+  text-shadow:0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.15); }
+.badge em { font:400 9px 'DM Mono', monospace; letter-spacing:.2em; font-style:normal; margin-left:8px; opacity:.8; text-transform:uppercase; }
+.vents { flex:1; height:12px; background:repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 3px, transparent 3px 8px);
+  border-radius:3px; opacity:.6; }
+.led { width:8px; height:8px; border-radius:50%; background:#7dff97;
+  box-shadow:0 0 6px #6cff8a, 0 0 12px rgba(108,255,138,.6); animation: led 3.5s ease-in-out infinite; }
+@keyframes led { 50% { opacity:.65; } }
+.neck { width:26%; height:26px; margin:0 auto; background:linear-gradient(180deg,#a99d7c,#c9bd9b);
+  clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+.foot { width:46%; height:16px; margin:0 auto; border-radius:8px 8px 14px 14px;
+  background:linear-gradient(180deg,#d4c9a8,#b0a481); box-shadow: inset 0 2px 0 rgba(255,255,255,.4); }
+#crt { max-height:62vh; }
+@media (max-width: 720px) {
+  .bezel { padding:26px 14px 0; border-radius:18px 18px 14px 14px; }
+  .recess { padding:8px; border-radius:16px / 13px; }
+  .recess #replay-bar { left:14px; right:14px; font-size:9px; justify-content:flex-start; }
+  .recess #replay-bar .label { display:none; }
+  .recess #replay-bar { top:auto; bottom:-8px; transform:translateY(100%); justify-content:flex-end; right:34px; left:auto; z-index:7; }
+  .recess #replay { background:#d6ccb0; }
+  .dymo { right:12px; font-size:7.5px; padding:5px 7px 4px; letter-spacing:.1em; }
+  .badge { font-size:9.5px; }
+  .badge em { display:none; }
+  #crt { max-height:58vh; }
+}
+
+/* Screen glass effects live on the recess, so they stay put while the terminal text scrolls */
+#crt::before, #crt::after { display:none; }
+.recess::before, .recess::after { content:''; position:absolute; inset:16px; pointer-events:none; border-radius:36px / 26px; z-index:6; }
+.recess::before { background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 1px, rgba(0,0,0,0.05) 1px, rgba(0,0,0,0.05) 2px); }
+.recess::after { background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%); }
+@media (max-width: 720px) { .recess::before, .recess::after { inset:8px; border-radius:24px / 18px; } }
 </style>
 </head>
 <body>
 
+<div id="lab-bg" aria-hidden="true"></div>
 <div id="stage">
+  <div class="monitor">
+  <div class="bezel">
+  <span class="dymo">Illustrative · fictional park · scripted, not a live system</span>
+  <div class="recess">
 
   <div id="replay-bar">
-    <span class="label">aiosaurus :: orchestrator.tty &nbsp;·&nbsp; illustrative walkthrough, scripted, not a live system</span>
-    <button id="replay">\u21bb Replay</button>
+    <span class="label">epoch island :: park security</span>
+    <button id="replay">↻ Replay</button>
   </div>
 
   <div id="crt">
@@ -301,24 +368,34 @@ body {
     </div>
 
     <div id="auth">
-      <div class="auth-title">\u250c\u2500\u2500 AUTHORIZATION REQUIRED \u2500\u2500\u2510</div>
-      <div class="auth-line">&nbsp;&nbsp;ECHO recommends DELTA activation.</div>
-      <div class="auth-line spaced">&nbsp;&nbsp;Authorize full-spectrum response?</div>
+      <div class="auth-title">┌── AUTHORIZATION REQUIRED ──┐</div>
+      <div class="auth-line">&nbsp;&nbsp;ECHO recommends DELTA: lock down zone C, move guests to shelters, hold the trams.</div>
+      <div class="auth-line spaced">&nbsp;&nbsp;Authorize zone C lockdown?</div>
       <div class="auth-buttons">
-        <button id="yes" class="btn-yes">[ Y ] AUTHORIZE</button>
-        <button id="no" class="btn-no">[ N ] DENY</button>
+        <button id="yes" class="btn-yes">[ Y ] AUTHORIZE LOCKDOWN</button>
+        <button id="no" class="btn-no">[ N ] NOT YET</button>
       </div>
     </div>
 
     <div id="denial-card">
-      <div class="dn-logo">AiOSAURUS<span class="dn-spark">\u2726</span></div>
+      <div class="dn-logo">AiOSAURUS<span class="dn-spark">✦</span></div>
       <div class="dn-eyebrow">Multi-Level Approval</div>
       <div class="dn-body">
-        Some workflows require more than a single voice.<br>
-        Configure who approves what \u2014 and in what order.
+        Some decisions require more than a single voice.<br>
+        Configure who approves what — and in what order.
       </div>
-      <button id="contact-btn" class="btn-contact">Contact Us \u2192</button>
+      <button id="contact-btn" class="btn-contact">Contact Us →</button>
     </div>
+  </div>
+  </div>
+  <div class="chin">
+    <span class="badge">AiOSAURUS <em>Control room · Terminal 3</em></span>
+    <span class="vents" aria-hidden="true"></span>
+    <span class="led" aria-hidden="true"></span>
+  </div>
+  </div>
+  <div class="neck" aria-hidden="true"></div>
+  <div class="foot" aria-hidden="true"></div>
   </div>
 
 </div>
@@ -338,7 +415,7 @@ body {
   const replay   = document.getElementById('replay');
   const contact  = document.getElementById('contact-btn');
 
-  // Random flicker on the screen \u2014 simulates CRT instability
+  // Random flicker on the screen — simulates CRT instability
   setInterval(() => {
     flicker.style.opacity = (0.3 + Math.random() * 0.7).toFixed(2);
   }, 70);
@@ -353,7 +430,7 @@ body {
   }
   moveScanline();
 
-  // Live timestamp \u2014 pulled from user's actual current time, offset for narrative pacing
+  // Live timestamp — pulled from user's actual current time, offset for narrative pacing
   function ts(offsetSec) {
     return new Date(Date.now() + offsetSec * 1000).toTimeString().slice(0, 8);
   }
@@ -396,7 +473,9 @@ body {
     });
   }
 
-  // ── ACT 1: BLUE detection + ECHO orchestration → HITL prompt ──
+  // ── The scenario: a dinosaur reserve open to the public. BLUE watches,
+  //    ECHO weighs who is at risk, a human decides, DELTA carries it out. ──
+  // ── ACT 1: BLUE detects, ECHO assesses → HITL prompt ──
   async function runIntro() {
     out.innerHTML = '';
     auth.style.display = 'none';
@@ -404,23 +483,26 @@ body {
     replay.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('aiosaurus orchestrator v1.4.2 — ready', '#9bc99e', 200);
-    await line('> _', '#aaffba', 400);
-    await typeText('> initiate workflow --listen', '#cfe8d0', 32, 600);
+    await line('EPOCH ISLAND SAURIAN RESERVE — PARK SECURITY', '#eafff0', 200);
+    await line('guests on site: 2,418 · paddocks: 14 · status: ALL CLEAR', '#9bc99e', 300);
+    await line('', '', 150);
+    await line('aiosaurus orchestrator v1.4.2 — watching', '#9bc99e', 300);
+    await typeText('> watch --all-paddocks', '#cfe8d0', 32, 500);
     await line('', '', 200);
 
-    // BLUE
-    await line('[BLUE  :: ' + ts(0) + '] anomaly detected. perimeter signal abnormal.', '#a3d8ff', 400);
-    await line('[BLUE  :: ' + ts(1) + '] tracing process tree...', '#a3d8ff', 500);
-    await line('[BLUE  :: ' + ts(2) + '] credential pattern: inconsistent.', '#a3d8ff', 500);
-    await line('[BLUE  :: ' + ts(2) + '] >> threat confirmed. handoff to ECHO.', '#cae6ff', 500);
+    // BLUE: vision
+    await line('[BLUE  :: ' + ts(0) + '] cam P7-04: motion at the fence line. large theropod, adult, 6.1 m.', '#a3d8ff', 500);
+    await line('[BLUE  :: ' + ts(1) + '] P7 east fence: voltage falling. 9,800 V → 1,200 V.', '#a3d8ff', 600);
+    await line('[BLUE  :: ' + ts(2) + '] gate P7-E reports CLOSED. camera shows it open 40 cm.', '#a3d8ff', 600);
+    await line('[BLUE  :: ' + ts(2) + '] >> sensors and cameras disagree. handoff to ECHO.', '#cae6ff', 500);
     await line('', '', 200);
 
-    // ECHO
+    // ECHO: communication / assessment
     await line('[ECHO  :: ' + ts(3) + '] receiving handoff.', '#ffd75f', 400);
-    await line('[ECHO  :: ' + ts(4) + '] calculating impact radius.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(5) + '] standard containment: insufficient.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(6) + '] severity escalated: LEVEL 5', '#ffac3f', 600);
+    await line('[ECHO  :: ' + ts(4) + '] zone C, beside P7: 312 guests. 2 tour trams arriving in 4 min.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(5) + '] keepers near P7: none. nearest team: 9 min away.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(6) + '] standard protocol (send a keeper): too slow.', '#ffd75f', 600);
+    await line('[ECHO  :: ' + ts(7) + '] risk: CATASTROPHIC. guests within reach in ~6 min.', '#ff8a3f', 700);
     await line('[ECHO  :: ' + ts(7) + '] >> human-in-the-loop required.', '#ffd75f', 500);
     await line('', '', 200);
 
@@ -431,42 +513,45 @@ body {
     }, 500);
   }
 
-  // ── ACT 2A: User authorized — DELTA neutralizes, ECHO confirms ──
+  // ── ACT 2A: Authorized — DELTA carries out the lockdown, BLUE confirms, ECHO closes out ──
   async function runResolution() {
     auth.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('[ECHO  :: ' + ts(0) + '] authorization received.', '#ffd75f', 200);
+    await line('[ECHO  :: ' + ts(0) + '] lockdown authorized by: duty manager, control room.', '#ffd75f', 200);
     await line('[ECHO  :: ' + ts(0) + '] activating DELTA.', '#ffd75f', 400);
     await line('', '', 200);
 
     await line('[DELTA :: ' + ts(1) + '] online.', '#ff7676', 400);
-    await line('[DELTA :: ' + ts(1) + '] threat vector analyzed.', '#ff7676', 500);
-    await line('[DELTA :: ' + ts(2) + '] neutralizing.', '#ff7676', 600);
-    await line('[DELTA :: ' + ts(3) + '] perimeter restored.', '#ff7676', 700);
-    await line('[DELTA :: ' + ts(3) + '] >> handing back to ECHO.', '#ffafaf', 600);
+    await line('[DELTA :: ' + ts(1) + '] trams 3 and 5 held at north station.', '#ff7676', 500);
+    await line('[DELTA :: ' + ts(2) + '] zone C gates sealing. shelters 2 and 3 unlocked.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(2) + '] PA + guest app (EN/FR): "Please follow staff to the nearest shelter. You are safe."', '#ff9a9a', 700);
+    await line('[DELTA :: ' + ts(3) + '] backup power routed to P7 fence. 9,800 V restored.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(3) + '] keeper team and vet dispatched to gate P7-E.', '#ff7676', 600);
+    await line('[DELTA :: ' + ts(4) + '] >> handing back to ECHO.', '#ffafaf', 500);
     await line('', '', 200);
 
-    await line('[ECHO  :: ' + ts(4) + '] all systems nominal.', '#ffd75f', 400);
-    await line('[ECHO  :: ' + ts(5) + '] authorities notified.', '#ffd75f', 500);
-    await line('[ECHO  :: ' + ts(6) + '] workflow complete.', '#ffd75f', 500);
+    await line('[BLUE  :: ' + ts(5) + '] cam P7-04: animal back inside the paddock. gate P7-E closed (camera confirms).', '#a3d8ff', 700);
+    await line('[ECHO  :: ' + ts(6) + '] guests in the exposure zone: 0. injuries: 0.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(6) + '] incident report drafted for the duty manager to review.', '#ffd75f', 500);
     await line('', '', 200);
 
-    await line('> SYSTEM IDLE', '#9bc99e', 600);
+    await line('> PARK STATUS: ALL CLEAR', '#9bc99e', 600);
 
     cur.style.display = 'none';
     replay.style.display = 'inline-block';
   }
 
-  // ── ACT 2B: User denied — workflow holds, sales hook appears ──
+  // ── ACT 2B: Not authorized — the system holds and asks for a second voice ──
   async function runDenial() {
     auth.style.display = 'none';
     cur.style.display = 'inline-block';
 
-    await line('[ECHO  :: ' + ts(0) + '] authorization withheld.', '#ffd75f', 200);
-    await line('[ECHO  :: ' + ts(1) + '] state preserved. workflow held.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(0) + '] lockdown not authorized.', '#ffd75f', 200);
+    await line('[ECHO  :: ' + ts(1) + '] state preserved. BLUE keeps watching P7.', '#ffd75f', 500);
+    await line('[ECHO  :: ' + ts(1) + '] paging the park director for a second approval.', '#ffd75f', 500);
     await line('', '', 200);
-    await line('ECHO understands. Some workflows require more than a single voice.', '#c8f5d0', 600);
+    await line('Some decisions need more than a single voice.', '#c8f5d0', 600);
     await line('', '', 200);
 
     cur.style.display = 'none';
