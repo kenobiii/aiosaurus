@@ -3,7 +3,7 @@
 <head>
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js')</script>
 <script>/* Opening "Impact": first visit only, never with reduced motion or a deep link. */
-(function(){try{var d=document.documentElement;if(!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash){d.classList.add('intro');setTimeout(function(){if(!d.dataset.introStarted)d.classList.remove('intro')},3000)}}catch(e){}})()</script>
+(function(){try{var d=document.documentElement;if(!sessionStorage.getItem('introSeen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash){d.classList.add('intro');var l=document.createElement('link');l.rel='preload';l.as='image';l.href=innerWidth>=innerHeight?'/intro/earth-wide.webp':'/intro/earth-tall.webp';document.head.appendChild(l);setTimeout(function(){if(!d.dataset.introStarted)d.classList.remove('intro')},3000)}}catch(e){}})()</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>AiOSAURUS — Defining the Next Epoch</title>
