@@ -272,6 +272,9 @@
     const size = () => { w = ec.clientWidth; h = ec.clientHeight; ec.width = w * DPR; ec.height = h * DPR; c.setTransform(DPR, 0, 0, DPR, 0, 0); };
     size(); addEventListener('resize', size);
     const HAZE = BASE.map(b => tint(b, '#4A3F37'));
+    // The aftermath: Earth stays at the bottom, faded, with the fresh impact site; the smoke rises from it
+    const scar = new Image(); scar.src = w >= h ? '/intro/earth-impact-wide.webp' : '/intro/earth-impact-tall.webp';
+    const scarStart = performance.now();
     // One continuous haze: soft puffs rise from below the screen, drift up past the
     // logo and thin out toward the top. Many large, faint, overlapping puffs blend
     // into a single seamless veil (no separate clumps).
@@ -293,6 +296,21 @@
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       ec.style.opacity = String(Math.max(0, 1 - window.scrollY / (innerHeight * .22)));   // clears as soon as the scroll starts
       c.clearRect(0, 0, w, h);
+      if (scar.complete && scar.naturalWidth) {
+        // keep the planet low: its horizon sits about two-thirds of the way down, below the button
+        const hz = w >= h ? .37 : .40;                    // horizon height within each photo
+        const sc = Math.max(w / scar.naturalWidth, h / scar.naturalHeight) * (w >= h ? 1 : 1.05);
+        const ew = scar.naturalWidth * sc, eh = scar.naturalHeight * sc;
+        const ey = h * (w >= h ? .7 : .64) - hz * eh;
+        const fadeIn = Math.min(1, (now - scarStart) / 1400);
+        c.globalAlpha = .46 * fadeIn;
+        c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
+        // the crater still burns: a soft, uneven flicker over the fire
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = fadeIn * (.1 + .07 * Math.sin(now / 260) + .05 * Math.sin(now / 97));
+        c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
+        c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      }
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
         if (p.life <= 0 || p.y < -p.size / 2) { W_[i] = wisp(false); continue; }
