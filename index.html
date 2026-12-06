@@ -1327,10 +1327,10 @@ h1.hero-title {
 }
 /* skullbase — fixed anchor, right edge */
 .about::before {
-  width: 56%;
+  width: 48%;
   height: 46vw;
   top: 55%;
-  left: 46%;
+  left: 49%;
   transform: scaleX(-1) translateY(-50%);
   opacity: 0.10;
   background-image: var(--about-skull);
@@ -1341,6 +1341,7 @@ h1.hero-title {
 
 .about-inner { max-width:var(--container); margin:0 auto; position:relative; z-index:1; }
 .about-text { max-width:720px; }
+.about .stitle { margin-bottom:26px; }
 @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
 .about-text p { font-size:.93rem; line-height:1.82; opacity:.76; margin-bottom:16px; }
 .about-text p:last-of-type { font-family:'Playfair Display',serif; font-style:italic; font-size:1.05rem; opacity:.85; border-left:2px solid var(--red); padding-left:18px; margin-bottom:0; }
@@ -1525,7 +1526,11 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
   /* Skull segue — fixed height, no parallax on mobile */
   #skull-segue { height: 300px; overflow: visible; }
   #skull-stage { width: min(300px, 80vw); transform: none !important; }
-  .about::before, .about::after { width:270%; height:150vw; left:-160%; right:auto; top:50%; }
+  /* show the whole skull, faint, across the bottom behind the quote, so it reads as a skull */
+  .about::before { width:calc(100% - 28px); height:calc((100vw - 28px) * .544); left:14px; right:auto;
+    top:auto; bottom:26px; transform:scaleX(-1); background-position:center bottom; opacity:.1; }
+  .about { padding-bottom:calc(var(--pad-y) * .5 + (100vw - 28px) * .5); }
+  .about::after { display:none; }
   .friction-inner,.sol-head,.about-inner,.sec-inner { grid-template-columns:1fr; gap:44px; }
   .trinity { grid-template-columns:1fr; }
   .form-row { grid-template-columns:1fr; }
