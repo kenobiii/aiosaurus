@@ -275,6 +275,7 @@
     // The aftermath: Earth stays at the bottom, faded, with the fresh impact site; the smoke rises from it
     const scar = new Image(); scar.src = w >= h ? '/intro/earth-impact-wide.webp' : '/intro/earth-impact-tall.webp';
     const scarStart = performance.now();
+    let net = null;
     // One continuous haze: soft puffs rise from below the screen, drift up past the
     // logo and thin out toward the top. Many large, faint, overlapping puffs blend
     // into a single seamless veil (no separate clumps).
@@ -305,11 +306,43 @@
         const fadeIn = Math.min(1, (now - scarStart) / 1400);
         c.globalAlpha = .46 * fadeIn;
         c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
-        // the crater still burns: a soft, uneven flicker over the fire
-        c.globalCompositeOperation = 'lighter';
-        c.globalAlpha = fadeIn * (.1 + .07 * Math.sin(now / 260) + .05 * Math.sin(now / 97));
-        c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
-        c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+        // the crater still burns: a slow, gentle warm glow on the crater only (no flashing)
+        const cxp = (w - ew) / 2 + ew * (w >= h ? .542 : .55), cyp = ey + eh * (w >= h ? .575 : .645);
+        const cr = ew * (w >= h ? .16 : .3);
+        const pulse = .5 + .5 * Math.sin(now / 1400);
+        const gl = c.createRadialGradient(cxp, cyp, 0, cxp, cyp, cr);
+        gl.addColorStop(0, `rgba(255,140,60,${(.10 + .06 * pulse) * fadeIn})`);
+        gl.addColorStop(1, 'rgba(255,120,50,0)');
+        c.globalAlpha = 1; c.fillStyle = gl;
+        c.beginPath(); c.ellipse(cxp, cyp, cr, cr * .45, 0, 0, 7); c.fill();
+        // the world, rewired: arcs of light spread out from the impact and stay connected
+        const horizonY = ey + hz * eh;
+        if (!net) {
+          net = Array.from({ length: 22 }, (_, i) => {
+            const tx = rnd(-.05, 1.05) * w, ty = horizonY + (h - horizonY) * rnd(.08, .95);
+            return { tx, ty, delay: 600 + i * 110 + rnd(0, 250), dur: rnd(900, 1500), lift: rnd(.18, .4), ph: rnd(0, 1), sp: rnd(.00012, .00025) };
+          });
+        }
+        const age = now - scarStart;
+        c.lineCap = 'round';
+        for (const a of net) {
+          const g = Math.max(0, Math.min(1, (age - a.delay) / a.dur)); if (g <= 0) continue;
+          const mxp = (cxp + a.tx) / 2, myp = Math.max(horizonY - 18, Math.min(cyp, a.ty) - Math.abs(a.tx - cxp) * a.lift);
+          const pt = u => ({ x: (1-u)*(1-u)*cxp + 2*(1-u)*u*mxp + u*u*a.tx, y: (1-u)*(1-u)*cyp + 2*(1-u)*u*myp + u*u*a.ty });
+          c.globalAlpha = .55 * fadeIn; c.strokeStyle = '#D63A30'; c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(cxp, cyp);
+          for (let k = 1; k <= 24; k++) { const q = pt(g * k / 24); c.lineTo(q.x, q.y); }
+          c.stroke();
+          if (g >= 1) {
+            // a pulse of data travelling out along the arc, and a node at its end
+            const u = (a.ph + age * a.sp) % 1, q = pt(u);
+            c.globalAlpha = .9 * fadeIn; c.fillStyle = '#FFE3C2';
+            c.beginPath(); c.arc(q.x, q.y, 1.6, 0, 7); c.fill();
+            c.globalAlpha = (.55 + .25 * Math.sin(now / 900 + a.ph * 6)) * fadeIn; c.fillStyle = '#E04545';
+            c.beginPath(); c.arc(a.tx, a.ty, 2.4, 0, 7); c.fill();
+          }
+        }
+        c.globalAlpha = 1;
       }
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
