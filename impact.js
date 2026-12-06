@@ -263,17 +263,23 @@
     const origin = () => { const r = logo.getBoundingClientRect(), sr = stageEl.getBoundingClientRect();
       return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, rad: r.width / 2 }; };
     let O = origin();
-    function wisp(age) {
-      const fromCoin = Math.random() < .65;
+    // Two kinds of smoke: wisps curling up from behind the coin, and a thick
+    // bank that keeps rising from the bottom of the screen.
+    function wisp(age, kind) {
+      const fromCoin = kind === 'coin';
       const p = fromCoin
         ? { x: O.x + rnd(-O.rad * .9, O.rad * .9), y: O.y + rnd(-O.rad * .3, O.rad * .5) }
-        : { x: rnd(-.1, 1.1) * w, y: h * rnd(.72, 1.02) };
-      const life = rnd(9, 15);
-      return { ...p, vx: rnd(-.12, .12), vy: -rnd(.12, .34), size: rnd(70, 150) * S, grow: rnd(.05, .14) * S,
+        : { x: rnd(-.15, 1.15) * w, y: h * rnd(.88, 1.12) };
+      const life = fromCoin ? rnd(9, 15) : rnd(11, 17);
+      return { ...p, kind, vx: rnd(-.14, .14), vy: fromCoin ? -rnd(.12, .34) : -rnd(.3, .62),
+               size: (fromCoin ? rnd(70, 150) : rnd(130, 260)) * S, grow: rnd(.06, .16) * S,
                rot: rnd(0, 6), vr: rnd(-.002, .002), v: (Math.random() * 3) | 0, life: life * (1 - age), max: life,
-               peak: fromCoin ? rnd(.1, .18) : rnd(.07, .12), ph: rnd(0, 6) };
+               peak: fromCoin ? rnd(.1, .18) : rnd(.12, .2), ph: rnd(0, 6) };
     }
-    const W_ = Array.from({ length: 16 }, () => wisp(rnd(0, .7)));   // already mid-drift: carries on from the blast
+    const W_ = [
+      ...Array.from({ length: 10 }, () => wisp(rnd(0, .7), 'coin')),
+      ...Array.from({ length: 26 }, () => wisp(rnd(0, .9), 'floor'))
+    ];   // already mid-drift: carries on from the blast
     const E = Array.from({ length: 30 }, () => ({ x: rnd(0, w), y: rnd(h * .45, h), v: rnd(.12, .45), r: rnd(.6, 1.9), ph: rnd(0, 6), red: Math.random() < .6 }));
     let last = performance.now();
     (function step(now) {
@@ -283,7 +289,7 @@
       c.clearRect(0, 0, w, h);
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
-        if (p.life <= 0) { O = origin(); W_[i] = wisp(0); continue; }
+        if (p.life <= 0) { O = origin(); W_[i] = wisp(0, p.kind); continue; }
         p.x += p.vx + Math.sin(now / 2600 + p.ph) * .18; p.y += p.vy; p.size += p.grow; p.rot += p.vr;
         const age = 1 - p.life / p.max;
         c.save(); c.globalAlpha = p.peak * Math.sin(Math.PI * age);
