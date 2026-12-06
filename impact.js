@@ -247,21 +247,48 @@
   addEventListener('resize', () => { if (!done) measure(); });
   requestAnimationFrame(frame);
 
-  // ── Afterglow: a few embers drift up through the empty lower screen ──
+  // ── Afterglow: smoke keeps rising from the impact behind the logo, with
+  //    embers drifting through it, until the visitor starts to scroll ──
   function afterglow() {
     const stageEl = document.getElementById('logo-stage');
     if (!stageEl) return;
     const ec = document.createElement('canvas');
     ec.id = 'embers'; ec.setAttribute('aria-hidden', 'true');
-    stageEl.appendChild(ec);
+    stageEl.insertBefore(ec, stageEl.firstChild);          // behind the logo and the words
     const c = ec.getContext('2d');
     let w, h;
     const size = () => { w = ec.clientWidth; h = ec.clientHeight; ec.width = w * DPR; ec.height = h * DPR; c.setTransform(DPR, 0, 0, DPR, 0, 0); };
     size(); addEventListener('resize', size);
-    const E = Array.from({ length: 30 }, () => ({ x: rnd(0, w), y: rnd(0, h), v: rnd(.12, .45), r: rnd(.6, 1.9), ph: rnd(0, 6), red: Math.random() < .6 }));
+    const HAZE = BASE.map(b => tint(b, '#4A3F37'));
+    const origin = () => { const r = logo.getBoundingClientRect(), sr = stageEl.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - sr.left, y: r.top + r.height / 2 - sr.top, rad: r.width / 2 }; };
+    let O = origin();
+    function wisp(age) {
+      const fromCoin = Math.random() < .65;
+      const p = fromCoin
+        ? { x: O.x + rnd(-O.rad * .9, O.rad * .9), y: O.y + rnd(-O.rad * .3, O.rad * .5) }
+        : { x: rnd(-.1, 1.1) * w, y: h * rnd(.72, 1.02) };
+      const life = rnd(9, 15);
+      return { ...p, vx: rnd(-.12, .12), vy: -rnd(.12, .34), size: rnd(70, 150) * S, grow: rnd(.05, .14) * S,
+               rot: rnd(0, 6), vr: rnd(-.002, .002), v: (Math.random() * 3) | 0, life: life * (1 - age), max: life,
+               peak: fromCoin ? rnd(.1, .18) : rnd(.07, .12), ph: rnd(0, 6) };
+    }
+    const W_ = Array.from({ length: 16 }, () => wisp(rnd(0, .7)));   // already mid-drift: carries on from the blast
+    const E = Array.from({ length: 30 }, () => ({ x: rnd(0, w), y: rnd(h * .45, h), v: rnd(.12, .45), r: rnd(.6, 1.9), ph: rnd(0, 6), red: Math.random() < .6 }));
+    let last = performance.now();
     (function step(now) {
       if (getComputedStyle(stageEl).display === 'none' || window.scrollY > innerHeight) { ec.remove(); return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      ec.style.opacity = String(Math.max(0, 1 - window.scrollY / (innerHeight * .22)));   // clears as soon as the scroll starts
       c.clearRect(0, 0, w, h);
+      for (let i = 0; i < W_.length; i++) {
+        const p = W_[i]; p.life -= dt;
+        if (p.life <= 0) { O = origin(); W_[i] = wisp(0); continue; }
+        p.x += p.vx + Math.sin(now / 2600 + p.ph) * .18; p.y += p.vy; p.size += p.grow; p.rot += p.vr;
+        const age = 1 - p.life / p.max;
+        c.save(); c.globalAlpha = p.peak * Math.sin(Math.PI * age);
+        c.translate(p.x, p.y); c.rotate(p.rot); c.drawImage(HAZE[p.v], -p.size / 2, -p.size / 2, p.size, p.size); c.restore();
+      }
       for (const e of E) {
         e.y -= e.v; e.x += Math.sin(now / 1500 + e.ph) * .25;
         if (e.y < 0) { e.y = h; e.x = rnd(0, w); }
@@ -269,6 +296,7 @@
         c.fillStyle = e.red ? '#E04545' : '#C9A27A';
         c.beginPath(); c.arc(e.x, e.y, e.r, 0, 7); c.fill();
       }
+      c.globalAlpha = 1;
       requestAnimationFrame(step);
     })(performance.now());
   }
