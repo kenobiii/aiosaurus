@@ -406,10 +406,10 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 @media (max-aspect-ratio: 1/1) { #lab-bg { background-image:url(/intro/desk-tall.webp) !important; } }
 #stage { max-width:none !important; width:100%; display:flex; justify-content:center; }
 /* scene keeps the photo's proportions and fits the window; screen box measured from the photo */
-#scene { --r:1.75; --sl:33.48%; --st:22.27%; --sw:35.34%; --sh:44.14%;
+#scene { --r:1.75; --sl:33.2%; --st:22.4%; --sw:35.8%; --sh:43.7%;
   position:relative; width:min(100vw, calc(100vh * var(--r))); aspect-ratio: 1344 / 768; }
 @media (max-aspect-ratio: 1/1) {
-  #scene { --r:.5714; --sl:12.63%; --st:34.97%; --sw:73.18%; --sh:33.18%; aspect-ratio: 768 / 1344; }
+  #scene { --r:.5714; --sl:12.7%; --st:35.1%; --sw:73.2%; --sh:32.4%; aspect-ratio: 768 / 1344; }
 }
 #scene-img { position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; }
 #screen { position:absolute; left:var(--sl); top:var(--st); width:var(--sw); height:var(--sh);
@@ -445,6 +445,17 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 #scene .w95-btns { flex-direction:row; flex-wrap:nowrap; gap:.5em; padding:.3em .8em .8em; }
 #scene .w95-btn { flex:1 1 auto; min-width:0; font-size:1em; padding:.5em .6em; white-space:nowrap; }
 #scene .w95-btn:active { padding:.6em .5em .4em .7em; }
+
+/* v5: the terminal is warped onto the photographed glass (four measured corners),
+   and the photo's own dark glass shows through, so there is no pasted-on edge */
+#screen { left:0 !important; top:0 !important; width:400px !important; height:300px !important;
+  transform-origin:0 0; border-radius:5% / 6%; visibility:hidden; }
+#screen.placed { visibility:visible; }
+#screen #crt { background: radial-gradient(ellipse at 50% 45%, rgba(22,64,28,.55) 0%, rgba(8,24,12,.35) 55%, rgba(0,0,0,0) 100%) !important;
+  box-shadow:none !important; border-radius:0 !important; font-size:10px !important; padding:6% 6.5% !important; }
+#screen::before { background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.45) 100%); }
 </style>
 </head>
 <body>
@@ -712,5 +723,50 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 })();
 </script>
 
+
+<script>
+// Warp #screen (a 400x300 box) onto the four corners of the CRT glass measured in each photo.
+(function () {
+  const scene = document.getElementById('scene'), screen = document.getElementById('screen');
+  if (!scene || !screen) return;
+  const QUADS = {   // TL, TR, BR, BL as fractions of the photo
+    wide: [[0.3325, 0.2230], [0.6891, 0.2244], [0.6906, 0.6597], [0.3317, 0.6597]],
+    tall: [[0.1350, 0.3493], [0.8641, 0.3524], [0.8533, 0.6820], [0.1188, 0.6659]]
+  };
+  function solve(A, b) {                       // Gaussian elimination, 8x8
+    const n = b.length;
+    for (let i = 0; i < n; i++) {
+      let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+      [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+      for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) { let t = b[i]; for (let c = i + 1; c < n; c++) t -= A[i][c] * x[c]; x[i] = t / A[i][i]; }
+    return x;
+  }
+  function homography(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    const h = solve(A, b);
+    return [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1];
+  }
+  function place() {
+    const r = scene.getBoundingClientRect();
+    const q = matchMedia('(max-aspect-ratio: 1/1)').matches ? QUADS.tall : QUADS.wide;
+    const dst = q.map(([fx, fy]) => [fx * r.width, fy * r.height]);
+    const m = homography([[0, 0], [400, 0], [400, 300], [0, 300]], dst);
+    screen.style.transform = 'matrix3d(' + m.map(v => v.toFixed(8)).join(',') + ')';
+    screen.classList.add('placed');
+  }
+  place();
+  addEventListener('resize', place);
+  const img = document.getElementById('scene-img');
+  if (img && !img.complete) img.addEventListener('load', place);
+})();
+</script>
 </body>
 </html>
