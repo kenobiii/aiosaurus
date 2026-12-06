@@ -1,10 +1,12 @@
-// "The Impact" — opening sequence.
-// A distant spark grows into a burning meteor that lights the sky as it
-// falls, strikes where the logo sits, and hits hard: white flash, shake,
-// a fast shock ring that tears the night open and a slower dust wave over
-// the page. Sparks streak, rocks tumble, embers gather into the coin, which
-// arrives red-hot and cools. Plays once per visit; any tap, key or scroll
-// skips it; never runs for reduced-motion visitors or deep links (the
+// "The Impact" — opening sequence, realistic pass.
+// A distant spark grows into a burning meteor whose plume is made of
+// soft, cooling fire puffs. It strikes where the logo sits: a bloom of
+// light, a photographic fireball (generated offline, blended as light),
+// volumetric fire and smoke built from noise sprites, and embers at
+// different depths. Once the fire has bloomed against the night, the
+// shock tears the sky open to reveal the page; smoke drifts over it as
+// dust while the coin cools. Plays once per visit; any tap,
+// key or scroll skips; never for reduced motion or deep links (the
 // <head> snippet only adds .intro when it should play).
 (function () {
   const root = document.documentElement;
@@ -19,12 +21,12 @@
   const logo = document.getElementById('stage-logo');
   const shakeEl = document.getElementById('stage-inner');
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  let W, H, P, R, D; // size, impact point, coin radius, diagonal
+  let W, H, P, R, D, S; // size, impact point, coin radius, diagonal, scale
 
   function measure() {
     W = innerWidth; H = innerHeight; D = Math.hypot(W, H);
+    S = Math.min(1.8, Math.max(1, W / 520));
     cv.width = W * DPR; cv.height = H * DPR;
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const r = logo.getBoundingClientRect();
     P = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     R = r.width / 2;
@@ -36,36 +38,79 @@
   const out3 = t => 1 - Math.pow(1 - t, 3);
   const out5 = t => 1 - Math.pow(1 - t, 5);
 
+  // ── Sprites: soft cloudy puffs from value noise, tinted once up front ──
+  function puff(size, seed) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'), img = g.createImageData(size, size);
+    const N = 8, grid = [];
+    let s = seed * 9301 + 49297;
+    const rand = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < (N + 1) * (N + 1) * 3; i++) grid.push(rand());
+    const val = (x, y, o) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const at = (a, b) => grid[(((b % N) * (N + 1) + (a % N)) + o * (N + 1) * (N + 1))];
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v;
+    };
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const nx = x / size, ny = y / size;
+      const n = val(nx * 3, ny * 3, 0) * .55 + val(nx * 6, ny * 6, 1) * .3 + val(nx * 12, ny * 12, 2) * .15;
+      const d = Math.hypot(nx - .5, ny - .5) * 2;
+      const a = clamp01((1 - d) * 1.6) * clamp01(n * 1.7 - .35);
+      const i = (y * size + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = a * 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+  function tint(src, color) {
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  function emberSprite(core, mid) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, core); gr.addColorStop(.22, core); gr.addColorStop(.45, mid); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+  }
+  const BASE = [puff(96, 1), puff(96, 2), puff(96, 3)];
+  const FIRE = ['#FFF1CF', '#FFC25A', '#FF7A2A', '#B8331A'].map(c => BASE.map(b => tint(b, c)));
+  const SMOKE = BASE.map(b => tint(b, '#2C2622'));
+  const EMBER = [emberSprite('#FFC066', 'rgba(255,120,40,.35)'), emberSprite('#D8402A', 'rgba(190,40,25,.3)')];
+  const fireball = new Image(); fireball.src = '/intro/fireball.webp';
+
   const stars = Array.from({ length: Math.round(W * H / 3200) }, () => ({
     x: rnd(0, W), y: rnd(0, H), r: rnd(.3, 1.4), a: rnd(.2, .95), tw: rnd(0, 6)
   }));
   const start = { x: W * .94, y: -H * .04 };
-  const T_FALL = 1150;               // meteor in flight
-  const T_TEAR = 560;                // fast ring: tears the sky open
-  const T_DUST = 1100;               // slow dust wave rolling over the page
-  const T_GATHER = 850;              // embers settle into the coin
-  const smoke = [], trailSparks = [], sparks = [], rocks = [], embers = [];
+  const T_FALL = 1150;   // meteor in flight
+  const T_HOLD = 650;    // fire blooms against the night before the sky tears
+  const T_TEAR = 760;    // the sky is torn away
+  const T_SETTLE = 900;  // fire and smoke settle before the canvas fades
+  const fire = [], smoke = [], embers = [];
   let impacted = false, done = false, revealed = false, t0 = performance.now();
+
+  function spawnFire(x, y, vx, vy, size, life) { fire.push({ x, y, vx, vy, size, life, max: life, v: (Math.random() * 3) | 0, rot: rnd(0, 6), vr: rnd(-.02, .02) }); }
+  function spawnSmoke(x, y, vx, vy, size, life, a) { smoke.push({ x, y, vx, vy, size, life, max: life, v: (Math.random() * 3) | 0, rot: rnd(0, 6), vr: rnd(-.01, .01), a }); }
 
   function boom() {
     impacted = true;
-    for (let i = 0; i < 140; i++) {                       // streaking sparks
-      const a = rnd(0, Math.PI * 2), s = rnd(8, 26);
-      sparks.push({ x: P.x, y: P.y, px: P.x, py: P.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, w: rnd(1, 2.6) });
+    for (let i = 0; i < 70; i++) {                         // fire mass bursting outward
+      const a = rnd(0, Math.PI * 2), sp = rnd(1.5, 7) * S;
+      spawnFire(P.x, P.y, Math.cos(a) * sp, Math.sin(a) * sp, rnd(26, 70) * S, rnd(.6, 1.15));
     }
-    for (let i = 0; i < 46; i++) {                        // tumbling rock chunks
-      const a = rnd(0, Math.PI * 2), s = rnd(3, 11);
-      rocks.push({ x: P.x, y: P.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd(2, 5.5), rot: rnd(0, 6), vr: rnd(-.3, .3), life: 1 });
+    for (let i = 0; i < 46; i++) {                         // smoke shell
+      const a = rnd(0, Math.PI * 2), sp = rnd(1, 4.5) * S;
+      spawnSmoke(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, Math.cos(a) * sp, Math.sin(a) * sp - .3, rnd(40, 90) * S, rnd(1.4, 2.4), rnd(.35, .6));
     }
-    for (let i = 0; i < 230; i++) {                       // embers that become the coin's rim
-      const a = rnd(0, Math.PI * 2), s = rnd(2, 12), home = rnd(0, Math.PI * 2);
-      embers.push({
-        x: P.x, y: P.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-        hx: P.x + Math.cos(home) * R * rnd(.95, 1.05), hy: P.y + Math.sin(home) * R * rnd(.95, 1.05),
-        r: rnd(.8, 2.3)
-      });
+    for (let i = 0; i < 150; i++) {                        // embers at different depths
+      const z = rnd(.35, 1.7), a = rnd(0, Math.PI * 2), sp = rnd(3, 16) * z * S;
+      embers.push({ x: P.x, y: P.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rnd(0, 3), z, life: rnd(.8, 1.6), max: 0, red: Math.random() < .45 });
     }
-    if (navigator.vibrate) { try { navigator.vibrate([35, 40, 80]); } catch (e) {} }
+    embers.forEach(e => e.max = e.life);
+    if (navigator.vibrate) { try { navigator.vibrate([35, 40, 90]); } catch (e) {} }
   }
 
   function reveal() {
@@ -80,154 +125,120 @@
     done = true;
     root.classList.remove('intro');        // skipped before the reveal: show it all at once
     if (shakeEl) shakeEl.style.transform = '';
-    cv.style.transition = 'opacity .35s'; cv.style.opacity = '0';
-    setTimeout(() => { cv.remove(); afterglow(); }, 380);
+    cv.style.transition = 'opacity .45s'; cv.style.opacity = '0';
+    setTimeout(() => { cv.remove(); afterglow(); }, 480);
   }
+
+  const stage = c => c < .25 ? 0 : c < .5 ? 1 : c < .75 ? 2 : 3;  // fire colour by age
 
   function frame(now) {
     if (done) return;
-    const t = now - t0;
-    const it = t - T_FALL;                                   // time since impact
+    const t = now - t0, it = t - T_FALL;
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     cx.clearRect(0, 0, W, H);
 
-    // ── screen shake ──
-    if (impacted && it < 650) {
-      const a = Math.pow(1 - it / 650, 2) * 16, sx = rnd(-a, a), sy = rnd(-a, a);
+    if (impacted && it < 700) {                            // camera shake
+      const a = Math.pow(1 - it / 700, 2) * 11, sx = rnd(-a, a), sy = rnd(-a, a);
       cx.translate(sx, sy);
-      if (shakeEl) shakeEl.style.transform = `translate(${(sx * .6).toFixed(1)}px, ${(sy * .6).toFixed(1)}px)`;
+      if (shakeEl) shakeEl.style.transform = `translate(${(sx * .5).toFixed(1)}px, ${(sy * .5).toFixed(1)}px)`;
     } else if (shakeEl && shakeEl.style.transform) shakeEl.style.transform = '';
 
-    const k = clamp01(t / T_FALL), e = Math.pow(k, 2.3);   // meteor progress (accelerating)
+    const k = clamp01(t / T_FALL), e = Math.pow(k, 2.3);
     const mx = start.x + (P.x - start.x) * e, my = start.y + (P.y - start.y) * e;
 
-    // ── sky, lit orange by the approaching fire, torn open by the shock ring ──
-    const tear = impacted ? out5(clamp01(it / T_TEAR)) * D * 1.08 : 0;
+    // ── night sky, lit by the approaching fire, torn away after the bloom ──
+    const tt = impacted ? clamp01((it - T_HOLD) / T_TEAR) : 0;
+    const tear = out5(tt) * D * 1.15;
+    const glow = impacted ? Math.max(0, 1 - it / 900) : Math.pow(k, 4);
     cx.save();
-    cx.fillStyle = '#08080A'; cx.fillRect(-20, -20, W + 40, H + 40);
-    const glow = impacted ? 0 : Math.pow(k, 4);
+    cx.fillStyle = '#07070A'; cx.fillRect(-20, -20, W + 40, H + 40);
     if (glow > 0) {
-      const lg = cx.createRadialGradient(mx, my, 0, mx, my, D * .75);
-      lg.addColorStop(0, `rgba(255,120,40,${.45 * glow})`); lg.addColorStop(1, 'rgba(120,20,10,0)');
+      const gx = impacted ? P.x : mx, gy = impacted ? P.y : my;
+      const lg = cx.createRadialGradient(gx, gy, 0, gx, gy, D * .8);
+      lg.addColorStop(0, `rgba(255,120,45,${.42 * glow})`); lg.addColorStop(1, 'rgba(90,15,8,0)');
       cx.fillStyle = lg; cx.fillRect(-20, -20, W + 40, H + 40);
     }
     for (const s of stars) {
-      cx.globalAlpha = s.a * (.55 + .45 * Math.sin(t / 380 + s.tw)) * (1 - glow * .6);
+      cx.globalAlpha = s.a * (.55 + .45 * Math.sin(t / 380 + s.tw)) * (1 - glow * .7);
       cx.fillStyle = '#EBE7DD'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
     }
     cx.globalAlpha = 1;
-    if (impacted) {
+    if (tt > 0) {
       cx.globalCompositeOperation = 'destination-out';
-      const g = cx.createRadialGradient(P.x, P.y, tear * .86, P.x, P.y, tear);
+      const g = cx.createRadialGradient(P.x, P.y, tear * .84, P.x, P.y, tear);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       cx.fillStyle = g; cx.beginPath(); cx.arc(P.x, P.y, tear, 0, 7); cx.fill();
       cx.globalCompositeOperation = 'source-over';
+      if (tt < 1) {                                        // faint refraction band, not a drawn ring
+        const b = cx.createRadialGradient(P.x, P.y, tear * .8, P.x, P.y, tear * .9);
+        b.addColorStop(0, 'rgba(255,236,210,0)'); b.addColorStop(.5, `rgba(255,236,210,${.22 * (1 - tt)})`); b.addColorStop(1, 'rgba(255,236,210,0)');
+        cx.fillStyle = b; cx.beginPath(); cx.arc(P.x, P.y, tear * .9, 0, 7); cx.fill();
+      }
     }
     cx.restore();
 
-    // ── meteor: grows from a far spark, sheds smoke and embers ──
+    // ── meteor: a plume of cooling fire and trailing smoke ──
     if (!impacted) {
+      const size = (3 + 26 * e) * S;
       const dx = P.x - start.x, dy = P.y - start.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-      const scale = Math.min(1.8, Math.max(1, W / 520));   // bigger screens get a bigger rock
-      const size = (2.5 + 30 * e) * scale;
-      if (Math.random() < .8) smoke.push({ x: mx - ux * size * .6, y: my - uy * size * .6, r: size * rnd(.5, .9), life: 1 });
-      for (let i = 0; i < 2; i++) trailSparks.push({ x: mx, y: my, vx: -ux * rnd(1, 4) + rnd(-1.2, 1.2), vy: -uy * rnd(1, 4) + rnd(-1.2, 1.2), life: 1 });
-      for (let i = smoke.length - 1; i >= 0; i--) {            // smoke (under the fire)
-        const s = smoke[i]; s.life -= .018; s.r += .35;
-        if (s.life <= 0) { smoke.splice(i, 1); continue; }
-        cx.globalAlpha = s.life * .22; cx.fillStyle = '#6E655C';
-        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
-      }
-      cx.globalAlpha = 1;
-      const tail = (40 + 520 * e) * scale;
-      const tg = cx.createLinearGradient(mx, my, mx - ux * tail, my - uy * tail);
-      tg.addColorStop(0, 'rgba(255,250,230,1)'); tg.addColorStop(.18, 'rgba(255,170,70,.85)');
-      tg.addColorStop(.55, 'rgba(210,50,30,.45)'); tg.addColorStop(1, 'rgba(120,20,10,0)');
-      cx.strokeStyle = tg; cx.lineCap = 'round';
-      cx.lineWidth = size * 1.1; cx.beginPath(); cx.moveTo(mx, my); cx.lineTo(mx - ux * tail, my - uy * tail); cx.stroke();
-      cx.lineWidth = size * .35; cx.strokeStyle = 'rgba(255,245,220,.9)';
-      cx.beginPath(); cx.moveTo(mx, my); cx.lineTo(mx - ux * tail * .35, my - uy * tail * .35); cx.stroke();
-      const hg = cx.createRadialGradient(mx, my, 0, mx, my, size * 3.2);
-      hg.addColorStop(0, 'rgba(255,255,245,1)'); hg.addColorStop(.22, 'rgba(255,200,110,.9)');
-      hg.addColorStop(.55, 'rgba(255,100,40,.35)'); hg.addColorStop(1, 'rgba(255,60,20,0)');
-      cx.fillStyle = hg; cx.beginPath(); cx.arc(mx, my, size * 3.2, 0, 7); cx.fill();
+      for (let i = 0; i < 3; i++) spawnFire(mx + rnd(-2, 2), my + rnd(-2, 2), -ux * rnd(.6, 2.4) * S + rnd(-.4, .4), -uy * rnd(.6, 2.4) * S + rnd(-.4, .4), size * rnd(1.4, 2.4), rnd(.28, .5));
+      if (Math.random() < .7) spawnSmoke(mx - ux * size, my - uy * size, -ux * .6 + rnd(-.3, .3), -uy * .6 - .2, size * rnd(1.6, 2.6), rnd(.9, 1.5), .4);
       if (k >= 1) boom();
     }
-    for (let i = trailSparks.length - 1; i >= 0; i--) {
-      const s = trailSparks[i]; s.x += s.vx; s.y += s.vy; s.vy += .04; s.life -= .035;
-      if (s.life <= 0) { trailSparks.splice(i, 1); continue; }
-      cx.globalAlpha = s.life; cx.fillStyle = s.life > .5 ? '#FFD08A' : '#E0602F';
-      cx.fillRect(s.x, s.y, 2, 2);
-    }
-    cx.globalAlpha = 1;
 
+    // ── smoke (normal blend, under the fire) ──
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const p = smoke[i]; p.life -= 1 / 60;
+      if (p.life <= 0) { smoke.splice(i, 1); continue; }
+      p.vx *= .965; p.vy = p.vy * .965 - .012; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.size *= 1.012;
+      const age = 1 - p.life / p.max;
+      cx.save(); cx.globalAlpha = p.a * Math.sin(Math.PI * Math.min(1, age * 1.2 + .08));
+      cx.translate(p.x, p.y); cx.rotate(p.rot); cx.drawImage(SMOKE[p.v], -p.size / 2, -p.size / 2, p.size, p.size); cx.restore();
+    }
+
+    // ── light: fire puffs, fireball, flash, embers (additive) ──
+    cx.globalCompositeOperation = 'lighter';
+    for (let i = fire.length - 1; i >= 0; i--) {
+      const p = fire[i]; p.life -= 1 / 60;
+      if (p.life <= 0) { fire.splice(i, 1); continue; }
+      p.vx *= .93; p.vy = p.vy * .93 - .03; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.size *= 1.018;
+      const age = 1 - p.life / p.max;
+      cx.save(); cx.globalAlpha = (1 - age) * .85;
+      cx.translate(p.x, p.y); cx.rotate(p.rot);
+      cx.drawImage(FIRE[stage(age)][p.v], -p.size / 2, -p.size / 2, p.size, p.size); cx.restore();
+    }
+    if (!impacted) {                                       // meteor head
+      const size = (3 + 26 * e) * S;
+      const hg = cx.createRadialGradient(mx, my, 0, mx, my, size * 2.6);
+      hg.addColorStop(0, 'rgba(255,255,245,1)'); hg.addColorStop(.25, 'rgba(255,205,120,.8)'); hg.addColorStop(1, 'rgba(255,90,30,0)');
+      cx.fillStyle = hg; cx.beginPath(); cx.arc(mx, my, size * 2.6, 0, 7); cx.fill();
+    }
     if (impacted) {
-      // ── flash: white-hot hold, then a warm bloom ──
-      const flash = it < 90 ? 1 : Math.max(0, 1 - (it - 90) / 380);
-      if (flash > 0) {
-        const fg = cx.createRadialGradient(P.x, P.y, 0, P.x, P.y, D * .9);
-        fg.addColorStop(0, `rgba(255,255,250,${flash})`);
-        fg.addColorStop(.35, `rgba(255,225,190,${flash * .85})`);
-        fg.addColorStop(1, `rgba(255,170,110,${flash * .45})`);
+      if (fireball.complete && fireball.naturalWidth && it < 1200) {   // photographic fireball
+        const f = clamp01(it / 1200), sz = R * (1.1 + 5.2 * out3(f)) * Math.max(1, S * .8);
+        cx.save(); cx.globalAlpha = f < .12 ? f / .12 : Math.pow(1 - (f - .12) / .88, 1.6);
+        cx.translate(P.x, P.y); cx.rotate(f * .25); cx.drawImage(fireball, -sz / 2, -sz / 2, sz, sz); cx.restore();
+      }
+      const fl = Math.max(0, 1 - it / 320);                // bloom of light, not a white card
+      if (fl > 0) {
+        const fg = cx.createRadialGradient(P.x, P.y, 0, P.x, P.y, D * (.25 + .45 * (1 - fl)));
+        fg.addColorStop(0, `rgba(255,250,235,${fl})`); fg.addColorStop(.4, `rgba(255,190,120,${fl * .6})`); fg.addColorStop(1, 'rgba(255,120,60,0)');
         cx.fillStyle = fg; cx.fillRect(-20, -20, W + 40, H + 40);
       }
-      // ── crater glow under the coin ──
-      const cg = Math.max(0, 1 - it / 1300);
-      if (cg > 0) {
-        cx.globalCompositeOperation = 'lighter';
-        const g = cx.createRadialGradient(P.x, P.y, R * .2, P.x, P.y, R * 2.4);
-        g.addColorStop(0, `rgba(255,140,60,${.5 * cg})`); g.addColorStop(1, 'rgba(255,60,20,0)');
-        cx.fillStyle = g; cx.beginPath(); cx.arc(P.x, P.y, R * 2.4, 0, 7); cx.fill();
-        cx.globalCompositeOperation = 'source-over';
-      }
-      // ── fast tear ring ──
-      const tt = clamp01(it / T_TEAR);
-      if (tt < 1) {
-        cx.strokeStyle = `rgba(255,245,225,${.9 * (1 - tt)})`; cx.lineWidth = 2.5 + 6 * (1 - tt);
-        cx.beginPath(); cx.arc(P.x, P.y, tear * .93, 0, 7); cx.stroke();
-        cx.strokeStyle = `rgba(224,69,69,${.8 * (1 - tt)})`; cx.lineWidth = 10 * (1 - tt) + 2;
-        cx.beginPath(); cx.arc(P.x, P.y, tear * .86, 0, 7); cx.stroke();
-      }
-      // ── slow dust wave over the revealed page ──
-      const dt = clamp01((it - 60) / T_DUST);
-      if (dt > 0 && dt < 1) {
-        const dr = out3(dt) * D * .95, band = 60 + 120 * dt;
-        const g = cx.createRadialGradient(P.x, P.y, Math.max(0, dr - band), P.x, P.y, dr);
-        g.addColorStop(0, 'rgba(120,90,60,0)'); g.addColorStop(.7, `rgba(120,90,60,${.28 * (1 - dt)})`);
-        g.addColorStop(1, 'rgba(120,90,60,0)');
-        cx.fillStyle = g; cx.beginPath(); cx.arc(P.x, P.y, dr, 0, 7); cx.fill();
-      }
-      // ── streaking sparks ──
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i]; s.px = s.x; s.py = s.y;
-        s.vx *= .93; s.vy = s.vy * .93 + .12; s.x += s.vx; s.y += s.vy; s.life -= .022;
-        if (s.life <= 0) { sparks.splice(i, 1); continue; }
-        cx.globalAlpha = s.life; cx.strokeStyle = s.life > .6 ? '#FFE2B0' : (s.life > .3 ? '#FF8A3D' : '#B8321F');
-        cx.lineWidth = s.w; cx.beginPath(); cx.moveTo(s.px - s.vx * 1.6, s.py - s.vy * 1.6); cx.lineTo(s.x, s.y); cx.stroke();
-      }
-      // ── tumbling rocks ──
-      for (let i = rocks.length - 1; i >= 0; i--) {
-        const r = rocks[i]; r.vx *= .955; r.vy = r.vy * .955 + .18; r.x += r.vx; r.y += r.vy; r.rot += r.vr; r.life -= .012;
-        if (r.life <= 0) { rocks.splice(i, 1); continue; }
-        cx.save(); cx.translate(r.x, r.y); cx.rotate(r.rot); cx.globalAlpha = Math.min(1, r.life * 1.4);
-        cx.fillStyle = '#2E2925'; cx.beginPath();
-        cx.moveTo(-r.r, -r.r * .6); cx.lineTo(r.r * .7, -r.r); cx.lineTo(r.r, r.r * .5); cx.lineTo(-r.r * .4, r.r); cx.closePath(); cx.fill();
-        cx.fillStyle = 'rgba(255,120,50,.5)'; cx.fillRect(-r.r * .3, -r.r * .3, r.r * .5, r.r * .5);
-        cx.restore();
-      }
-      // ── embers gather into the coin's rim ──
-      const g = clamp01((it - 320) / T_GATHER), gather = out3(g);
-      for (const d of embers) {
-        d.vx *= .9; d.vy *= .9; d.x += d.vx; d.y += d.vy;
-        if (gather > 0) { d.x += (d.hx - d.x) * gather * .35; d.y += (d.hy - d.y) * gather * .35; }
-        cx.globalAlpha = Math.max(0, 1 - Math.max(0, g - .75) / .25);
-        cx.fillStyle = gather < .4 ? '#FFB060' : '#E04545';
-        cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 7); cx.fill();
+      cx.globalCompositeOperation = 'source-over';   // embers: solid cores, readable on night and on cream
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const p = embers[i]; p.life -= 1 / 60;
+        if (p.life <= 0) { embers.splice(i, 1); continue; }
+        p.vx *= .955; p.vy = p.vy * .955 + .07 * p.z; p.x += p.vx; p.y += p.vy;
+        const s = (2.5 + 9 * p.z * p.z) * (p.life / p.max * .6 + .4);
+        cx.globalAlpha = Math.min(1, p.life / p.max * 1.5) * (p.z > 1.2 ? .55 : .95);
+        cx.drawImage(EMBER[p.red ? 1 : 0], p.x - s / 2, p.y - s / 2, s, s);
       }
       cx.globalAlpha = 1;
-      if (it > 260 && !revealed) reveal();
-      if (it > 320 + T_GATHER + 200) { finish(); return; }
+      if (it > T_HOLD + 260 && !revealed) reveal();
+      if (it > 420 + T_SETTLE + 450) { cx.globalCompositeOperation = 'source-over'; finish(); return; }
     }
+    cx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(frame);
   }
 
@@ -238,18 +249,18 @@
 
   // ── Afterglow: a few embers drift up through the empty lower screen ──
   function afterglow() {
-    const stage = document.getElementById('logo-stage');
-    if (!stage) return;
+    const stageEl = document.getElementById('logo-stage');
+    if (!stageEl) return;
     const ec = document.createElement('canvas');
     ec.id = 'embers'; ec.setAttribute('aria-hidden', 'true');
-    stage.appendChild(ec);
+    stageEl.appendChild(ec);
     const c = ec.getContext('2d');
     let w, h;
     const size = () => { w = ec.clientWidth; h = ec.clientHeight; ec.width = w * DPR; ec.height = h * DPR; c.setTransform(DPR, 0, 0, DPR, 0, 0); };
     size(); addEventListener('resize', size);
     const E = Array.from({ length: 30 }, () => ({ x: rnd(0, w), y: rnd(0, h), v: rnd(.12, .45), r: rnd(.6, 1.9), ph: rnd(0, 6), red: Math.random() < .6 }));
     (function step(now) {
-      if (getComputedStyle(stage).display === 'none' || window.scrollY > innerHeight) { ec.remove(); return; }
+      if (getComputedStyle(stageEl).display === 'none' || window.scrollY > innerHeight) { ec.remove(); return; }
       c.clearRect(0, 0, w, h);
       for (const e of E) {
         e.y -= e.v; e.x += Math.sin(now / 1500 + e.ph) * .25;
