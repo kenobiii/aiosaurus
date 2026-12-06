@@ -305,11 +305,15 @@
         const fadeIn = Math.min(1, (now - scarStart) / 1400);
         c.globalAlpha = .46 * fadeIn;
         c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
-        // the crater still burns: a soft, uneven flicker over the fire
-        c.globalCompositeOperation = 'lighter';
-        c.globalAlpha = fadeIn * (.1 + .07 * Math.sin(now / 260) + .05 * Math.sin(now / 97));
-        c.drawImage(scar, (w - ew) / 2, ey, ew, eh);
-        c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+        // the crater still burns: a slow, gentle warm glow on the crater only (no flashing)
+        const cxp = (w - ew) / 2 + ew * (w >= h ? .542 : .55), cyp = ey + eh * (w >= h ? .575 : .645);
+        const cr = ew * (w >= h ? .16 : .3);
+        const pulse = .5 + .5 * Math.sin(now / 1400);
+        const gl = c.createRadialGradient(cxp, cyp, 0, cxp, cyp, cr);
+        gl.addColorStop(0, `rgba(255,140,60,${(.10 + .06 * pulse) * fadeIn})`);
+        gl.addColorStop(1, 'rgba(255,120,50,0)');
+        c.globalAlpha = 1; c.fillStyle = gl;
+        c.beginPath(); c.ellipse(cxp, cyp, cr, cr * .45, 0, 0, 7); c.fill();
       }
       for (let i = 0; i < W_.length; i++) {
         const p = W_[i]; p.life -= dt;
