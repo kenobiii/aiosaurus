@@ -399,17 +399,51 @@ body { background:#0b0906; }
   .w95-btns { flex-direction: column; align-items: stretch; }
   .w95-btn { padding: 9px 12px; font-size: 13px; }
 }
+
+/* ── v4: a photographed '90s CRT on a lab desk; the terminal plays inside its screen ── */
+body { padding:0 !important; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0a0806; }
+#lab-bg { background-image:url(/intro/desk-wide.webp) !important; filter: blur(18px) brightness(.45) !important; }
+@media (max-aspect-ratio: 1/1) { #lab-bg { background-image:url(/intro/desk-tall.webp) !important; } }
+#stage { max-width:none !important; width:100%; display:flex; justify-content:center; }
+/* scene keeps the photo's proportions and fits the window; screen box measured from the photo */
+#scene { --r:1.75; --sl:33.48%; --st:22.27%; --sw:35.34%; --sh:44.14%;
+  position:relative; width:min(100vw, calc(100vh * var(--r))); aspect-ratio: 1344 / 768; }
+@media (max-aspect-ratio: 1/1) {
+  #scene { --r:.5714; --sl:12.63%; --st:34.97%; --sw:73.18%; --sh:33.18%; aspect-ratio: 768 / 1344; }
+}
+#scene-img { position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; }
+#screen { position:absolute; left:var(--sl); top:var(--st); width:var(--sw); height:var(--sh);
+  container-type:inline-size; border-radius:4% / 5%; overflow:hidden; }
+#screen #crt { position:absolute; inset:0; aspect-ratio:auto !important; width:100%; height:100% !important;
+  border-radius:4% / 5% !important; padding:5% 5.5% !important; font-size:clamp(6.5px, 2.15cqw, 13px) !important;
+  box-shadow: inset 0 0 50px rgba(108,255,138,.16), inset 0 0 4px rgba(108,255,138,.45) !important; }
+/* glass on top: scanlines, curvature vignette, a soft reflection of the room */
+#screen::before, #screen::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:7; border-radius:inherit; }
+#screen::before { background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.26) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.65) 100%); }
+#screen::after { background:
+    linear-gradient(125deg, rgba(255,240,215,.10) 0%, rgba(255,240,215,.03) 30%, transparent 46%),
+    radial-gradient(ellipse at 22% 12%, rgba(255,235,200,.10), transparent 40%); mix-blend-mode:screen; }
+#screen #replay-bar { display:none !important; }
+/* dialogs pop up centred on the screen */
+#scene .w95 { left:calc(var(--sl) + var(--sw) / 2); top:calc(var(--st) + var(--sh) / 2); }
+#scene .dymo { position:absolute; left:auto; right:calc(100% - var(--sl) - var(--sw)); top:calc(var(--st) - 4.6%);
+  transform:rotate(-1.2deg); z-index:8; font-size:clamp(6.5px, .72vw, 10px); }
+@media (max-aspect-ratio: 1/1) { #scene .dymo { top:calc(var(--st) + var(--sh) + 1.2%); font-size:7px; right:calc(100% - var(--sl) - var(--sw) - 1%); } }
 </style>
 </head>
 <body>
 
 <div id="lab-bg" aria-hidden="true"></div>
 <div id="stage">
-  <div class="monitor">
-  <div class="bezel">
-  <span class="dymo">Illustrative · fictional park · scripted, not a live system</span>
-  <div class="recess">
-
+  <div id="scene">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="/intro/desk-tall.webp">
+      <img id="scene-img" src="/intro/desk-wide.webp" alt="" aria-hidden="true">
+    </picture>
+    <span class="dymo">Illustrative · fictional park · scripted, not a live system</span>
+    <div id="screen">
   <div id="replay-bar">
     <span class="label">epoch island :: park security</span>
     <button id="replay">↻ Replay</button>
@@ -427,6 +461,7 @@ body { background:#0b0906; }
 
   </div>
 
+    </div>
   <div class="w95" id="w-auth" role="alertdialog" aria-modal="true" aria-labelledby="w-auth-t">
     <div class="w95-title"><span id="w-auth-t">Park Security — Authorization Required</span><span class="w95-x" aria-hidden="true">✕</span></div>
     <div class="w95-body"><svg class="w95-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L31 29 H1 Z" fill="#ffd400" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><rect x="14.4" y="10" width="3.2" height="11" fill="#000"/><rect x="14.4" y="23.2" width="3.2" height="3.2" fill="#000"/></svg>
@@ -450,16 +485,6 @@ body { background:#0b0906; }
     </div>
   </div>
   </div>
-  <div class="chin">
-    <span class="badge">AiOSAURUS <em>Control room · Terminal 3</em></span>
-    <span class="vents" aria-hidden="true"></span>
-    <span class="led" aria-hidden="true"></span>
-  </div>
-  </div>
-  <div class="neck" aria-hidden="true"></div>
-  <div class="foot" aria-hidden="true"></div>
-  </div>
-
 </div>
 
 <script>
