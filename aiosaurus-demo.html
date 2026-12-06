@@ -406,10 +406,10 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 @media (max-aspect-ratio: 1/1) { #lab-bg { background-image:url(/intro/desk-tall.webp) !important; } }
 #stage { max-width:none !important; width:100%; display:flex; justify-content:center; }
 /* scene keeps the photo's proportions and fits the window; screen box measured from the photo */
-#scene { --r:1.75; --sl:33.2%; --st:22.4%; --sw:35.8%; --sh:43.7%;
+#scene { --r:1.75; --sl:36.65%; --st:33.0%; --sw:28.11%; --sh:34.77%;
   position:relative; width:min(100vw, calc(100vh * var(--r))); aspect-ratio: 1344 / 768; }
 @media (max-aspect-ratio: 1/1) {
-  #scene { --r:.5714; --sl:12.7%; --st:35.1%; --sw:73.2%; --sh:32.4%; aspect-ratio: 768 / 1344; }
+  #scene { --r:.5714; --sl:18.72%; --st:44.63%; --sw:63.21%; --sh:26.95%; aspect-ratio: 768 / 1344; }
 }
 #scene-img { position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; }
 #screen { position:absolute; left:var(--sl); top:var(--st); width:var(--sw); height:var(--sh);
@@ -433,8 +433,8 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 @media (max-aspect-ratio: 1/1) { #scene .dymo { top:calc(var(--st) + var(--sh) + 1.2%); font-size:7px; right:calc(100% - var(--sl) - var(--sw) - 1%); } }
 
 /* dialogs sized to the monitor's screen (everything in em, scaled from the screen width) */
-#scene { container-type:inline-size; --swn:35.34; }
-@media (max-aspect-ratio: 1/1) { #scene { --swn:73.18; } }
+#scene { container-type:inline-size; --swn:28.11; }
+@media (max-aspect-ratio: 1/1) { #scene { --swn:63.21; } }
 #scene .w95 { width:calc(var(--sw) * .92); max-width:none; padding:.25em; animation:none;
   font-size:max(8px, calc(var(--swn) / 34 * 1cqw)); line-height:1.35; }
 #scene .w95-title { font-size:1em; padding:.3em .3em .3em .6em; }
@@ -456,6 +456,12 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
 #screen::before { background:
     repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.45) 100%); }
+
+/* the "illustrative" note sits quietly in the page corner, off the monitor */
+#scene .dymo { position:fixed !important; top:12px !important; right:12px !important; left:auto !important; bottom:auto !important;
+  transform:none !important; z-index:30; font-size:9px !important; padding:5px 9px 4px !important; opacity:.82;
+  letter-spacing:.12em; }
+@media (max-width: 720px) { #scene .dymo { font-size:7.5px !important; top:8px !important; right:8px !important; } }
 </style>
 </head>
 <body>
@@ -730,8 +736,8 @@ body { padding:0 !important; min-height:100vh; display:flex; align-items:center;
   const scene = document.getElementById('scene'), screen = document.getElementById('screen');
   if (!scene || !screen) return;
   const QUADS = {   // TL, TR, BR, BL as fractions of the photo
-    wide: [[0.3325, 0.2230], [0.6891, 0.2244], [0.6906, 0.6597], [0.3317, 0.6597]],
-    tall: [[0.1350, 0.3493], [0.8641, 0.3524], [0.8533, 0.6820], [0.1188, 0.6659]]
+    wide: [[0.3704, 0.3300], [0.6445, 0.3313], [0.6476, 0.6763], [0.3665, 0.6777]],
+    tall: [[0.1899, 0.4463], [0.8193, 0.4478], [0.8193, 0.7158], [0.1872, 0.7158]]
   };
   function solve(A, b) {                       // Gaussian elimination, 8x8
     const n = b.length;
