@@ -1146,7 +1146,37 @@ h1.hero-title {
   animation: pSheen 6s ease-in-out infinite; }
 @keyframes pBreathe { 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.05) } }
 @keyframes pSheen { 0%,55%{ background-position:-120% 0 } 85%,100%{ background-position:220% 0 } }
-.p-eye img { animation: pBlink 5.5s ease-in-out infinite; }
+/* Living icons: layered photos that move (eye blinks, jaw snaps, egg tries to hatch) */
+.p-stack { position:absolute; inset:6px; border-radius:50%; overflow:hidden; z-index:1;
+  -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 71%); mask-image: radial-gradient(circle, #000 62%, transparent 71%);
+  animation: pBreathe 9s ease-in-out infinite; }
+.specimen.photo .p-stack img { position:absolute; inset:0; width:100%; height:100%; border-radius:0;
+  -webkit-mask-image:none; mask-image:none; animation:none; }
+.p-eye .lid-top { animation: lidTop 6s ease-in-out infinite !important; }
+.p-eye .lid-bot { animation: lidBot 6s ease-in-out infinite !important; }
+@keyframes lidTop { 0%,38%,46%,84%,90%,95%,100% { transform:translateY(0) } 41%,43%,87%,92.5% { transform:translateY(22.5%) } }
+@keyframes lidBot { 0%,38%,46%,84%,90%,95%,100% { transform:translateY(0) } 41%,43%,87%,92.5% { transform:translateY(-20.5%) } }
+.p-rex .jaw { transform-origin:16.25% 59.4%; animation: jawSnap 4.6s cubic-bezier(.3,.1,.3,1) infinite !important; }
+@keyframes jawSnap {
+  0%,30%   { transform:rotate(0) }
+  36%      { transform:rotate(-19deg) }
+  50%      { transform:rotate(-19deg) }
+  62%      { transform:rotate(3deg) }
+  68%      { transform:rotate(0) }
+  76%      { transform:rotate(-10deg) }
+  82%,100% { transform:rotate(0) }
+}
+.p-egg .shell { transform-origin:50% 84%; animation: hatch 5s ease-in-out infinite !important; }
+@keyframes hatch {
+  0%,52%,100% { transform:none }
+  55% { transform:rotate(-7deg) }  58% { transform:rotate(6deg) }  61% { transform:rotate(-5deg) translateY(-1.5%) }
+  64% { transform:rotate(4deg) }   67% { transform:none }
+  80% { transform:rotate(-3deg) }  83% { transform:rotate(3deg) }  86% { transform:none }
+}
+.crack-glow { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen;
+  background: radial-gradient(circle at 56% 44%, rgba(255,190,90,.75), rgba(255,110,40,.25) 18%, transparent 34%);
+  opacity:0; animation: crackGlow 5s ease-in-out infinite; }
+@keyframes crackGlow { 0%,50%,72%,100% { opacity:0 } 56%,64% { opacity:.9 } 60% { opacity:.5 } 82% { opacity:.4 } }
 @keyframes pBlink { 0%,45%,51%,100%{ clip-path: ellipse(50% 50% at 50% 50%) } 48%{ clip-path: ellipse(50% 3% at 50% 50%) } }
 .p-amber img { animation: pBreathe 9s ease-in-out infinite, pAmber 4s ease-in-out infinite; }
 @keyframes pAmber { 0%,100%{ filter:brightness(1) saturate(1) } 50%{ filter:brightness(1.2) saturate(1.2) } }
@@ -1825,7 +1855,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
     <div class="trinity">
       <div class="t-card reveal" data-n="01">
         <!-- Grounded Truth: data crystal on a grid base — foundation, bedrock -->
-        <span class="t-glyph specimen photo p-eye"><img src="/icons/eye.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
+        <span class="t-glyph specimen photo p-eye"><span class="p-stack"><img src="/icons/eye.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="lid-bot" src="/icons/eye-lid-bot.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="lid-top" src="/icons/eye-lid-top.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span></span>
         <span class="t-callsign">BLUE</span>
         <span class="t-num">01 / Vision</span>
         <h3>Machines That Watch</h3>
@@ -1833,7 +1863,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
       </div>
       <div class="t-card reveal d1" data-n="02">
         <!-- Agents That Think: neural nodes in a circle — reasoning, deliberation -->
-        <span class="t-glyph specimen photo p-rex"><img src="/icons/rex.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><svg class="p-waves" viewBox="0 0 20 40" aria-hidden="true"><path class="i-wave" d="M3 13 a8 8 0 0 1 0 14" /><path class="i-wave" d="M8 8 a14 14 0 0 1 0 24" /><path class="i-wave" d="M13 3 a20 20 0 0 1 0 34" /></svg></span>
+        <span class="t-glyph specimen photo p-rex"><span class="p-stack"><img src="/icons/rex-base.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="jaw" src="/icons/rex-jaw.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img src="/icons/rex-head.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><svg class="p-waves" viewBox="0 0 20 40" aria-hidden="true"><path class="i-wave" d="M3 13 a8 8 0 0 1 0 14" /><path class="i-wave" d="M8 8 a14 14 0 0 1 0 24" /><path class="i-wave" d="M13 3 a20 20 0 0 1 0 34" /></svg></span>
         <span class="t-callsign">ECHO</span>
         <span class="t-num">02 / Communication</span>
         <h3>Answers From Your Own Shelf</h3>
@@ -1841,7 +1871,7 @@ footer { background:var(--obsidian); color:var(--bone); padding:48px 52px 32px; 
       </div>
       <div class="t-card reveal d2" data-n="03">
         <!-- The End State: converging paths rising to a single point — harmony, ascent -->
-        <span class="t-glyph specimen photo p-egg"><img src="/icons/egg.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>
+        <span class="t-glyph specimen photo p-egg"><span class="p-stack"><img src="/icons/egg-base.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><img class="shell" src="/icons/egg-egg.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><span class="crack-glow"></span></span></span>
         <span class="t-callsign">DELTA</span>
         <span class="t-num">03 / Creation</span>
         <h3>Drafting, In Your Voice</h3>
